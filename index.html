@@ -19,8 +19,8 @@
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <style>
 :root{
-  --serif:'Bricolage Grotesque','Iowan Old Style','Palatino Linotype',Georgia,serif;
-  --sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --serif:'Young Serif','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --sans:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 [data-theme=dark]{
@@ -28,7 +28,7 @@
   --bg:#06070D;--s1:#0F1122;--s2:#151832;--s3:#1D2145;
   --line:rgba(228,231,246,.10);--line2:rgba(228,231,246,.20);
   --tx:#F1F2FA;--mut:#A4A8CC;--dim:#71759C;
-  --brass:#D6AD5C;--brass2:#B98535;--onb:#090A10;
+  --brass:#4E8CFF;--brass2:#2F6FED;--onb:#04050C;
   --violet:#A78BFA;--teal:#2DD4BF;--pink:#F472B6;--gold:#F5C044;--silver:#C9D2E6;--bronze:#E0995E;
   --ok:#39D98A;--bad:#FB6E68;--warn:#F5B84A;--info:#6EA8FF;
   --shadow:0 18px 50px rgba(0,0,0,.65);--shadow-sm:0 2px 6px rgba(0,0,0,.3),0 10px 26px -14px rgba(0,0,0,.55);--grain:.05;
@@ -38,7 +38,7 @@
   --bg:#F3F6FC;--s1:#FFFFFF;--s2:#FFFFFF;--s3:#EAF1FD;
   --line:rgba(20,35,70,.10);--line2:rgba(20,35,70,.18);
   --tx:#131A2C;--mut:#5C6785;--dim:#8891AC;
-  --brass:#A87520;--brass2:#875812;--onb:#FFFFFF;
+  --brass:#2F6FED;--brass2:#1E56D6;--onb:#FFFFFF;
   --violet:#8B5CF6;--teal:#0EA5A5;--pink:#EC4899;--gold:#D69511;--silver:#8E97AE;--bronze:#B4632E;
   --ok:#0E9F6E;--bad:#E23B3B;--warn:#C98A0A;--info:#2F6FED;
   --shadow:0 10px 30px rgba(20,35,70,.10);--shadow-sm:0 1px 2px rgba(20,35,70,.04),0 8px 22px -14px rgba(20,35,70,.16);--grain:0;
@@ -539,6 +539,85 @@ select.inp option{background:var(--s1);color:var(--tx)}
 .qb2-review-top{display:flex;justify-content:space-between;gap:12px}.qb2-review-label{font-size:10px;letter-spacing:.18em;color:var(--mut);font-weight:800;margin-top:28px}.qb2-review-card h2{font-size:clamp(23px,4vw,34px);line-height:1.25;margin:10px 0 24px}.qb2-answer{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(127,127,127,.06)}.qb2-answer summary{cursor:pointer;font-weight:750}.qb2-answer p{line-height:1.7;color:var(--tx);margin:14px 0 0;white-space:pre-wrap}.qb2-review-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:22px}.qb2-review-actions .btn{justify-content:center}.qb2-review-foot{display:block;color:var(--mut);margin-top:14px}.qb2-group-card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;background:var(--panel2,rgba(127,127,127,.04))}.qb2-group-mark,.qb2-achievement-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:rgba(184,146,77,.14);color:var(--brass)}.qb2-group-info{flex:1;min-width:0}.qb2-group-info b{display:block}.qb2-group-info small,.qb2-group-info p{color:var(--mut);font-size:12px}.qb2-group-info p{margin:7px 0}.qb2-post{padding:15px 0;border-top:1px solid var(--line)}.qb2-post-head{display:flex;justify-content:space-between;gap:12px}.qb2-post-head small{color:var(--mut)}.qb2-post p{white-space:pre-wrap;line-height:1.65;margin:9px 0 0}.qb2-achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}.qb2-achievement{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--s1);opacity:.68}.qb2-achievement.earned{opacity:1;border-color:rgba(194,155,85,.48);background:linear-gradient(140deg,rgba(194,155,85,.10),transparent),var(--s1)}.qb2-achievement>div:nth-child(2){flex:1;min-width:0}.qb2-achievement b{display:block}.qb2-achievement p{font-size:12px;color:var(--mut);margin:5px 0}.qb2-achievement small{font-size:10px;letter-spacing:.08em;color:var(--mut)}
 @media(max-width:560px){.qb2-review-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.qb2-group-card{align-items:flex-start;flex-wrap:wrap}.qb2-group-card .btn{margin-left:60px}.qb2-group-info{width:calc(100% - 62px)}}
 </style>
+<style id="qb-motion">
+/* QuizBuilt motion and glow layer: transform/opacity only, honours reduced motion */
+:root{--glow:color-mix(in srgb,var(--brass) 55%,transparent)}
+body::after{content:"";position:fixed;inset:-15% -15% auto -15%;height:75vh;pointer-events:none;z-index:0;will-change:transform;
+  background:radial-gradient(38% 48% at 25% 40%,color-mix(in srgb,var(--brass) 17%,transparent),transparent 70%),radial-gradient(34% 44% at 78% 55%,color-mix(in srgb,var(--violet) 13%,transparent),transparent 70%);
+  animation:qbDrift 24s ease-in-out infinite alternate}
+[data-theme=light] body::after{opacity:.55}
+@keyframes qbDrift{from{transform:translate3d(-4%,0,0) scale(1)}to{transform:translate3d(5%,7%,0) scale(1.12)}}
+@keyframes qbRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes qbDrop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes qbPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+@keyframes qbSheen{0%{background-position:0% 0,0 0}35%,100%{background-position:100% 0,0 0}}
+@keyframes qbHeroGlow{0%,100%{box-shadow:var(--shadow-sm)}50%{box-shadow:var(--shadow-sm),0 0 40px -10px var(--glow)}}
+@keyframes qbOrb{to{transform:rotate(360deg)}}
+@keyframes qbOrbPulse{0%,100%{opacity:.16}50%{opacity:.32}}
+@keyframes qbLogo{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 9px var(--glow))}}
+@keyframes qbMk{0%,100%{box-shadow:0 10px 26px -6px var(--glow),0 0 0 0 transparent}50%{box-shadow:0 12px 34px -4px color-mix(in srgb,var(--brass) 80%,transparent),0 0 0 8px color-mix(in srgb,var(--brass) 14%,transparent)}}
+@keyframes qbBadge{0%,100%{box-shadow:0 0 0 transparent}50%{box-shadow:0 0 14px -2px color-mix(in srgb,var(--gold) 55%,transparent)}}
+@keyframes qbSealGlow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 16px var(--glow))}}
+@keyframes qbNavUp{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
+@keyframes qbToast{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+/* entrance */
+.top{animation:qbDrop .6s cubic-bezier(.2,.8,.2,1) both}
+.nav{animation:qbNavUp .7s cubic-bezier(.2,.8,.2,1) .15s both}
+.hero{animation:qbRise .8s cubic-bezier(.2,.8,.2,1) both,qbHeroGlow 5.5s ease-in-out .9s infinite}
+.hero::after{animation:qbOrb 40s linear infinite,qbOrbPulse 6s ease-in-out infinite}
+.wrap:has(>.hero)>:not(.hero){animation:qbRise .55s cubic-bezier(.2,.8,.2,1) both}
+.wrap:has(>.hero)>:not(.hero):nth-child(2){animation-delay:.12s}
+.wrap:has(>.hero)>:not(.hero):nth-child(3){animation-delay:.2s}
+.wrap:has(>.hero)>:not(.hero):nth-child(4){animation-delay:.28s}
+.wrap:has(>.hero)>:not(.hero):nth-child(5){animation-delay:.36s}
+.wrap:has(>.hero)>:not(.hero):nth-child(n+6){animation-delay:.44s}
+.slist>.slip,.tiles>.tile{animation:qbRise .45s cubic-bezier(.2,.8,.2,1) both}
+.slist>.slip:nth-child(2),.tiles>.tile:nth-child(2){animation-delay:.06s}
+.slist>.slip:nth-child(3),.tiles>.tile:nth-child(3){animation-delay:.12s}
+.slist>.slip:nth-child(4),.tiles>.tile:nth-child(4){animation-delay:.18s}
+.slist>.slip:nth-child(n+5){animation-delay:.24s}
+.stat{animation:qbPop .5s cubic-bezier(.3,1.35,.5,1) both}
+.stat:nth-child(2){animation-delay:.08s}.stat:nth-child(3){animation-delay:.16s}
+.seal{animation:resultReveal .55s cubic-bezier(.2,.75,.25,1) both,qbSealGlow 3.6s ease-in-out .9s infinite}
+.toast{animation:qbToast .35s cubic-bezier(.2,.9,.3,1.2) both}
+/* glow on live elements */
+.brand svg{animation:qbLogo 3.4s ease-in-out 1s infinite}
+.nav a.mk{animation:qbMk 3s ease-in-out infinite}
+.nav a svg{transition:transform .25s cubic-bezier(.3,1.4,.5,1),filter .25s}
+.nav a.on svg{transform:translateY(-1px) scale(1.1);filter:drop-shadow(0 0 7px var(--glow))}
+.badge.gold{animation:qbBadge 3.2s ease-in-out infinite}
+.chip.on{box-shadow:0 4px 16px -6px var(--glow)}
+.tab{transition:color .2s,border-color .2s}.tab.on{text-shadow:0 0 14px var(--glow)}
+.btn{transition:transform .15s ease,box-shadow .25s ease,border-color .2s ease,filter .2s ease}
+.btn.brass.big,.hero .btn.brass{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%) no-repeat,linear-gradient(135deg,var(--brass),var(--brass2));background-size:250% 100%,100% 100%;animation:qbSheen 4.5s ease-in-out 1.2s infinite}
+.btn.brass:active{box-shadow:0 0 0 4px color-mix(in srgb,var(--brass) 25%,transparent)}
+.inp{transition:border-color .2s,box-shadow .25s}
+.inp:focus{border-color:var(--brass);box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 22%,transparent),0 0 22px -6px var(--glow)}
+@media(hover:hover){
+  .btn.brass:hover{box-shadow:0 8px 28px -6px color-mix(in srgb,var(--brass) 75%,transparent);filter:brightness(1.07)}
+  .btn:not(.brass):hover{border-color:color-mix(in srgb,var(--brass) 55%,var(--line2))}
+  a.card:hover,.tile:hover,.slip:hover{border-color:color-mix(in srgb,var(--brass) 50%,var(--line));box-shadow:var(--shadow),0 0 28px -10px var(--glow)}
+}
+/* one-time welcome bloom */
+#qb-intro{position:fixed;inset:0;z-index:9999;pointer-events:none;display:grid;place-items:center;background:var(--bg);animation:qbIntroOut .7s ease .4s forwards}
+#qb-intro i{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%);animation:qbBloom 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes qbIntroOut{to{opacity:0;visibility:hidden}}
+@keyframes qbBloom{from{transform:scale(.3);opacity:0}55%{opacity:1}to{transform:scale(5.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){#qb-intro{display:none}}
+</style>
+<script>
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  try{ if(!sessionStorage.getItem('qb_intro')){ sessionStorage.setItem('qb_intro','1');
+    var d=document.createElement('div'); d.id='qb-intro'; d.innerHTML='<i></i>'; document.documentElement.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },1400); } }catch(e){}
+  function run(el){ if(el.dataset.qbc)return; var t=el.textContent.trim(); if(!/^\d{2,6}$/.test(t))return; el.dataset.qbc=1;
+    var end=+t,t0=performance.now();
+    (function f(n){ var p=Math.min(1,(n-t0)/700),e=1-Math.pow(1-p,3); if(p<1&&el.isConnected){ el.textContent=Math.round(end*e); requestAnimationFrame(f);} else el.textContent=t; })(t0); }
+  function scan(r){ if(r.matches&&r.matches('.stat b'))run(r); if(r.querySelectorAll)r.querySelectorAll('.stat b').forEach(run); }
+  new MutationObserver(function(m){ m.forEach(function(x){ x.addedNodes.forEach(function(n){ if(n.nodeType===1)scan(n); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </head>
 <body>
 <div id="app"><div style="min-height:100vh;display:grid;place-items:center;text-align:center"><div><div style="font-family:var(--serif);font-size:30px">QuizBuilt</div><div class="spin"></div></div></div></div>
@@ -1474,7 +1553,7 @@ async function vHome(a, q, tok) {
       <div class="row gap wrapf"><a class="btn brass" href="#/qb2">${ic('graduation-cap', 18)} Student hub</a><a class="btn" href="#/create">${ic('plus', 18)} Create a quiz</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`
     : `<div class="hero"><h1 class="h1">Build a quiz. Share the link. See who tops the board.</h1>
       <p class="mut gap0">Mock exams for JAMB, Post-UTME, WAEC, school tests and fun challenges, with timers, anti-cheat, leaderboards and instant results.</p>
-      <div class="row gap wrapf"><a class="btn brass" href="#/auth/signup">Create free account</a><a class="btn" href="#/auth/login">Sign in</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`;
+      <div class="row gap wrapf"><a class="btn brass" href="#/auth/signup">Create free account</a><a class="btn" href="#/auth/login">Sign in</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`;
   const join = `<div class="card tight gap"><div class="row"><input class="inp" id="join-code" placeholder="Have a quiz code or link?" autocapitalize="none" style="flex:1"><button class="btn" data-act="join">Open</button></div><div class="row gap0"><a class="btn ghost block" href="#/check-result">${ic('search',15)} Check a result with its code</a></div></div>`;
   const warn = li && me.banned ? `<div class="card gap" style="border-color:var(--bad)"><b class="bad">Your account is suspended.</b><div class="sm mut">You can browse, but you cannot take or create quizzes. Contact the admin.</div></div>` : '';
   const qa = `<div class="card tight gap"><div class="row"><div class="grow"><b>New here?</b><div class="sm mut">How to take quizzes, create them, and use the bulk importer.</div></div><button class="btn sm brass" data-act="guide-open">Open guide</button></div></div>`;
