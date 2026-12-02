@@ -14,7 +14,7 @@
 <title>QUIZBUILT 2.0 — University & Competition Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://xjepnbxlbjyxgpxavwtt.supabase.co">
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <style>
@@ -61,7 +61,7 @@ input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .ic{flex:none;vertical-align:middle}
 #app{position:relative;z-index:1}
-.wrap{max-width:760px;margin:0 auto;padding:14px 16px calc(120px + env(safe-area-inset-bottom));animation:pageEnter .28s ease both}
+.wrap{max-width:760px;margin:0 auto;padding:14px 16px calc(120px + env(safe-area-inset-bottom))}
 .wrap.narrow{max-width:460px}
 .h1{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.15;letter-spacing:-.01em}
 .h2{font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.25}
@@ -208,16 +208,10 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xm
 .toast.warn{border-left-color:var(--warn)}
 .toast.bad{border-color:var(--bad);color:var(--bad)}.toast.ok{border-color:var(--ok);color:var(--ok)}
 .toast.out{opacity:0;transition:opacity .3s}
-.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--brass);box-shadow:0 0 18px color-mix(in srgb,var(--brass) 18%,transparent);animation:sp .8s linear infinite;margin:40px auto}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--brass);animation:sp .8s linear infinite;margin:40px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 .skel{height:92px;border-radius:14px;background:linear-gradient(90deg,var(--s1),var(--s2),var(--s1));background-size:200% 100%;animation:sh 1.3s infinite;margin-bottom:10px}
 @keyframes sh{to{background-position:-200% 0}}
-@keyframes resultReveal{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@keyframes pageEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.seal{animation:resultReveal .55s cubic-bezier(.2,.75,.25,1) both}
-.card,.slip,.tile{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-@media(hover:hover){.tile:hover,.slip:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--brass) 45%,var(--line));box-shadow:var(--shadow)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 /* auth */
 .auth-hero{text-align:left;padding:26px 4px 8px}
@@ -499,6 +493,40 @@ select.inp option{background:var(--s1);color:var(--tx)}
 @media(max-width:420px){.qb2-title{font-size:27px}.qb2-feature-copy b{font-size:11px}.qb2-feature-copy small{font-size:9px}.qb2-feature-icon{width:31px;height:31px}.qb2-material-grid,.qb2-flash-grid{grid-template-columns:1fr}.qb2-inline-form{grid-template-columns:1fr}.qb2-gpa-hero{padding:18px}.qb2-gpa-hero b{font-size:44px}.qb2-gpa-emblem{width:65px;height:65px}.qb2-head-orb{width:45px;height:45px;border-radius:15px}}
 @media(min-width:1024px){.qb2-wrap{max-width:1180px!important}.qb2-feature-grid{gap:13px}.qb2-feature{padding:17px}.qb2-two-col{gap:15px}}
 
+
+/* ===== v2.1: loader, rank cards, result code, draw settings ===== */
+.spin{width:44px;height:44px;border:0;margin:40px auto;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 22%,var(--brass),var(--violet),var(--teal),transparent 78%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:sp .85s linear infinite}
+.skel{background:linear-gradient(100deg,var(--s1) 20%,color-mix(in srgb,var(--brass) 14%,var(--s2)) 45%,color-mix(in srgb,var(--violet) 12%,var(--s2)) 55%,var(--s1) 80%);background-size:250% 100%;animation:qbsh 1.6s ease-in-out infinite}
+.qb-splash{min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;padding:24px}
+.qb-mark{width:104px;height:104px;margin:0 auto 18px;position:relative;display:grid;place-items:center}
+.qb-mark svg{width:58px;height:58px;filter:drop-shadow(0 6px 16px color-mix(in srgb,var(--brass) 50%,transparent));animation:qbpop 1.8s ease-in-out infinite}
+.qb-mark i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--brass);border-right-color:var(--violet);animation:qbspin 1.1s linear infinite}
+.qb-mark i+i{inset:11px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:var(--teal);border-left-color:var(--brass);animation-duration:1.7s;animation-direction:reverse}
+.qb-word{font-family:var(--serif);font-size:34px;letter-spacing:.3px;background:linear-gradient(90deg,var(--tx) 20%,var(--brass) 40%,var(--violet) 60%,var(--tx) 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:qbsh 3s linear infinite}
+.qb-bar{width:200px;height:5px;border-radius:99px;background:var(--line2);margin:18px auto 0;overflow:hidden}
+.qb-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,var(--brass),var(--violet),var(--teal));animation:qbslide 1.15s ease-in-out infinite}
+.qb-tip{margin-top:14px;font-size:13px;color:var(--mut);min-height:20px}
+@keyframes qbspin{to{transform:rotate(360deg)}}
+@keyframes qbpop{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes qbslide{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+@keyframes qbsh{from{background-position:100% 0}to{background-position:-100% 0}}
+#qb-top{position:fixed;left:0;top:0;height:3px;width:100%;z-index:9999;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(90deg,var(--brass),var(--violet),var(--teal),var(--brass));background-size:200% 100%}
+#qb-top.on{opacity:1;animation:qbtop 1s linear infinite}
+@keyframes qbtop{to{background-position:-200% 0}}
+.rk-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line2);background:linear-gradient(135deg,color-mix(in srgb,var(--brass) 10%,var(--s1)),color-mix(in srgb,var(--violet) 8%,var(--s1)));box-shadow:var(--shadow-sm);margin-top:12px;color:var(--tx);text-decoration:none}
+.rk-card .rk-n{font-family:var(--serif);font-size:27px;color:var(--brass);min-width:58px;text-align:center}
+.stats.cnt .stat:nth-child(1) b{color:var(--ok)}.stats.cnt .stat:nth-child(2) b{color:var(--bad)}.stats.cnt .stat:nth-child(3) b{color:var(--warn)}
+.code-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line2);background:var(--s1);margin-top:12px}
+.code-v{font-family:var(--mono,monospace);font-size:20px;letter-spacing:2px;color:var(--tx);display:block}
+.ps-ack{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line2);border-radius:12px;background:var(--s2);font-size:14px;line-height:1.45;cursor:pointer;margin-top:12px}
+.ps-ack input{width:20px;height:20px;margin-top:1px;accent-color:var(--brass);flex:none}
+.ps-go-ready{animation:qbready .6s ease-out}
+@keyframes qbready{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brass) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.dif-seg button.d-easy.on{background:linear-gradient(135deg,#2fbf7a,#1f9d63)}
+.dif-seg button.d-moderate.on{background:linear-gradient(135deg,#e9a93a,#cf8a14)}
+.dif-seg button.d-difficult.on{background:linear-gradient(135deg,#ee6a62,#d64a42)}
+.draw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (prefers-reduced-motion:reduce){.qb-word,.qb-bar i,.qb-mark svg{animation:none}.qb-mark i{animation-duration:3s}.skel{animation:none}#qb-top.on{animation:none}}
 </style>
 
 <style>
@@ -539,38 +567,14 @@ select.inp option{background:var(--s1);color:var(--tx)}
 .qb2-review-top{display:flex;justify-content:space-between;gap:12px}.qb2-review-label{font-size:10px;letter-spacing:.18em;color:var(--mut);font-weight:800;margin-top:28px}.qb2-review-card h2{font-size:clamp(23px,4vw,34px);line-height:1.25;margin:10px 0 24px}.qb2-answer{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(127,127,127,.06)}.qb2-answer summary{cursor:pointer;font-weight:750}.qb2-answer p{line-height:1.7;color:var(--tx);margin:14px 0 0;white-space:pre-wrap}.qb2-review-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:22px}.qb2-review-actions .btn{justify-content:center}.qb2-review-foot{display:block;color:var(--mut);margin-top:14px}.qb2-group-card{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;background:var(--panel2,rgba(127,127,127,.04))}.qb2-group-mark,.qb2-achievement-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:rgba(184,146,77,.14);color:var(--brass)}.qb2-group-info{flex:1;min-width:0}.qb2-group-info b{display:block}.qb2-group-info small,.qb2-group-info p{color:var(--mut);font-size:12px}.qb2-group-info p{margin:7px 0}.qb2-post{padding:15px 0;border-top:1px solid var(--line)}.qb2-post-head{display:flex;justify-content:space-between;gap:12px}.qb2-post-head small{color:var(--mut)}.qb2-post p{white-space:pre-wrap;line-height:1.65;margin:9px 0 0}.qb2-achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}.qb2-achievement{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--s1);opacity:.68}.qb2-achievement.earned{opacity:1;border-color:rgba(194,155,85,.48);background:linear-gradient(140deg,rgba(194,155,85,.10),transparent),var(--s1)}.qb2-achievement>div:nth-child(2){flex:1;min-width:0}.qb2-achievement b{display:block}.qb2-achievement p{font-size:12px;color:var(--mut);margin:5px 0}.qb2-achievement small{font-size:10px;letter-spacing:.08em;color:var(--mut)}
 @media(max-width:560px){.qb2-review-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.qb2-group-card{align-items:flex-start;flex-wrap:wrap}.qb2-group-card .btn{margin-left:60px}.qb2-group-info{width:calc(100% - 62px)}}
 </style>
-<style id="qb-motion">
-/* QuizBuilt light motion layer: short one-time entrances and static glow only, no looping animation */
-:root{--glow:color-mix(in srgb,var(--brass) 55%,transparent)}
-@keyframes qbRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes qbNavUp{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
-.wrap{animation:none}
-.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 96%,transparent)}
-.nav{animation:qbNavUp .45s cubic-bezier(.2,.8,.2,1) both}
-.hero{animation:qbRise .45s cubic-bezier(.2,.8,.2,1) both;box-shadow:var(--shadow-sm),0 0 34px -12px var(--glow)}
-.slist>.slip,.tiles>.tile{animation:qbRise .3s ease-out both}
-.slist>.slip:nth-child(2),.tiles>.tile:nth-child(2){animation-delay:.04s}
-.slist>.slip:nth-child(3),.tiles>.tile:nth-child(3){animation-delay:.08s}
-.slist>.slip:nth-child(n+4){animation-delay:.12s}
-.toast{animation:qbRise .25s ease-out both}
-.brand svg{filter:drop-shadow(0 0 6px var(--glow))}
-.nav a.on svg{filter:drop-shadow(0 0 6px var(--glow))}
-.chip.on{box-shadow:0 4px 14px -6px var(--glow)}
-.tab.on{text-shadow:0 0 12px var(--glow)}
-.inp:focus{border-color:var(--brass);box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 22%,transparent)}
-.btn.brass:active{box-shadow:0 0 0 4px color-mix(in srgb,var(--brass) 25%,transparent)}
-a,button,.btn,.chip,.tab,.slip,.tile{touch-action:manipulation}
-@media(hover:hover){
-  .btn.brass:hover{box-shadow:0 8px 24px -6px color-mix(in srgb,var(--brass) 70%,transparent)}
-  a.card:hover,.tile:hover,.slip:hover{border-color:color-mix(in srgb,var(--brass) 50%,var(--line));box-shadow:var(--shadow),0 0 24px -10px var(--glow)}
-}
-</style>
 </head>
 <body>
-<div id="app"><div style="min-height:100vh;display:grid;place-items:center;text-align:center"><div><div style="font-family:var(--serif);font-size:30px">QuizBuilt</div><div class="spin"></div></div></div></div>
+<div id="app"><div class="qb-splash"><div><div class="qb-mark"><i></i><i></i><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="11" fill="var(--brass)"/><circle cx="19" cy="19" r="8.5" fill="none" stroke="var(--onb)" stroke-width="3"/><path d="M23 23l6 6" stroke="var(--onb)" stroke-width="3.2" stroke-linecap="round"/><path d="M15.2 19.2l2.6 2.6 4.6-5" fill="none" stroke="var(--onb)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="qb-word">QuizBuilt</div><div class="qb-bar"><i></i></div><div class="qb-tip" id="qb-tip">Getting your quizzes ready...</div></div></div></div>
+<div id="qb-top"></div>
 <div id="modal"></div>
 <div id="toast"></div>
 <canvas id="confetti"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -950,6 +954,8 @@ function fmtNotation(html) {
     .replace(/\^(\{[^}]*\}|[+\-]?[0-9A-Za-z]+)/g, (m, x) => `<sup>${x.replace(/^\{|\}$/g, '')}</sup>`)
     .replace(/_(\{[^}]*\}|\d+)/g, (m, x) => `<sub>${x.replace(/^\{|\}$/g, '')}</sub>`);
 }
+const normDiff = v => { v = String(v || '').trim().toLowerCase(); if (/^(e|easy|simple|low)/.test(v)) return 'easy'; if (/^(h|hard|diff|tough|high)/.test(v)) return 'difficult'; if (/^(m|mod|med|avg|average|normal)/.test(v)) return 'moderate'; return null; };
+const normMatch = v => { v = String(v || '').trim().toLowerCase(); if (/^(ex|strict)/.test(v)) return 'exact'; if (/^(sm|auto)/.test(v)) return 'smart'; if (/^(co|any|loose)/.test(v)) return 'contains'; return null; };
 function parseQuestions(text, opt = {}) {
   const conv = opt.notation !== false, defMarks = opt.marks || 1;
   const T = s => { const cx = []; s = String(s).trim(); if (conv) s = s.replace(/\\ce\{((?:[^{}]|\{[^{}]*\})*)\}/g, (m, c) => { cx.push(ceHtml(c)); return '\u0001' + (cx.length - 1) + '\u0002'; }); let h = esc(s); if (conv) { h = fmtNotation(h); h = h.replace(/\u0001(\d+)\u0002/g, (m, i) => cx[+i]); } return h; };
@@ -967,13 +973,13 @@ function parseQuestions(text, opt = {}) {
   const OPT = /^\s*(\*?)\s*\(?([A-Ha-h])[\.\)]\s+(.*)$/, ANS = /^\s*(?:ans(?:wer)?|correct(?:\s*(?:answer|option))?|right\s*answer|key)\s*[:=\-]\s*(.+)$/i,
     EXP = /^\s*(?:explanation|solution|reason|rationale|working|why)\s*[:\-]\s*(.*)$/i,
     LTAG = /^\s*(?:marks?|score|points?|time(?:\s*limit)?|decay|deduct(?:ion)?)\s*[:=]\s*\d/i,
-    DIFF = /^\s*\[?\s*(?:difficulty|difficultly)\s*[:=]\s*(easy|moderate|medium|difficult|hard)\s*\]?\s*$/i,
     SEC = /^\s*(?:\[section\s*:\s*(.+?)\]|#{1,3}\s+(.+))\s*$/i, PAS = /^\s*(?:\[passage\]|passage\s*:)\s*(.*)$/i, PASEND = /^\s*(?:\[\/passage\]|\[end passage\]|end passage)\s*$/i,
     MEACH = /^\s*\[?\s*(?:each(?:\s*question)?|every\s*question|all\s*questions)[^\d\n]*?(\d+(?:\.\d+)?)\s*(?:marks?|mks?|pts?|points?)?\s*\]?\s*$/i;
   const out = []; let cur = null, section = null, passage = null, inPassage = false, mode = 'body', ctx = {}, pcount = 0;
   const takeTags = (s, c) => {
+    s = s.replace(/\s*[\[\(]\s*(?:difficulty|level)\s*[:=]\s*([A-Za-z]+)\s*[\]\)]/ig, (m, v) => { const d = normDiff(v); if (d) c.diff = d; return ''; });
+    s = s.replace(/\s*[\[\(]\s*match(?:ing)?\s*[:=]\s*([A-Za-z]+)\s*[\]\)]/ig, (m, v) => { const d = normMatch(v); if (d) c.match = d; return ''; });
     s = s.replace(/\s*[\[\(]\s*(\d+(?:\.\d+)?)\s*(?:marks?|mks?|pts?|points?)\s*[\]\)]/ig, (m, n) => { c.marks = +n; return ''; });
-    s = s.replace(/\s*[\[\(]\s*(?:difficulty|difficultly)\s*[:=]\s*(easy|moderate|medium|difficult|hard)\s*[\]\)]/ig, (m, d) => { c.difficulty = /^(easy)$/i.test(d) ? 'easy' : /^(difficult|hard)$/i.test(d) ? 'difficult' : 'moderate'; return ''; });
     return s.replace(/\s*[\[\(]\s*(marks?|score|points?|time(?:\s*limit)?|decay|deduct(?:ion)?)\s*[:=]\s*(\d[^\]\)]*?)\s*[\]\)]/ig, (m, k, v) => {
       k = k.toLowerCase(); const n = v.match(/\d+(?:\.\d+)?/g).map(Number);
       if (/^(mark|score|point)/.test(k)) c.marks = n[0]; else if (/^time/.test(k)) c.time = n[0];
@@ -1012,8 +1018,8 @@ function parseQuestions(text, opt = {}) {
     else type = 'essay';
     const c = cur, x = c.ctx;
     out.push({
-      section: c.section, _p: c.pid, type, difficulty: c.difficulty || 'moderate', body: T(c.body).replace(/\n/g, '<br>'), options, correct, multi,
-      explanation: T(c.exp).replace(/\n/g, '<br>'), marks: c.marks ?? x.marks ?? defMarks,
+      section: c.section, _p: c.pid, type, body: T(c.body).replace(/\n/g, '<br>'), options, correct, multi,
+      explanation: T(c.exp).replace(/\n/g, '<br>'), marks: c.marks ?? x.marks ?? defMarks, difficulty: c.diff ?? x.diff ?? 'moderate', match_mode: c.match ?? x.match ?? 'smart',
       set_min: x.setmin ?? null, time_limit_sec: c.time ?? x.time ?? null, decay_start_sec: c.dstart ?? x.dstart ?? 5, decay_per_sec: c.dper ?? x.dper ?? 0.25
     });
     cur = null; mode = 'body';
@@ -1029,7 +1035,7 @@ function parseQuestions(text, opt = {}) {
     if ((m = line.match(SEC))) {
       finish(); if (inPassage) { flushPassage(); inPassage = false; } passage = null;
       const sp = (m[1] || m[2]).trim().split('|'); section = sp[0].trim(); ctx = {};
-      sp.slice(1).forEach(s => { const mm = s.match(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?)\b/i); if (mm) { ctx.setmin = +mm[1]; return; } takeTags('[' + (/mark|mks|pts|point/i.test(s) ? 'marks' : /\d\s*(s|sec)/i.test(s) ? 'time' : 'x') + ':' + s + ']', ctx); });
+      sp.slice(1).forEach(s => { if (/^\s*(difficulty|level)\b/i.test(s)) { const dd = normDiff(s.replace(/^[^:=]*[:=]/, '')); if (dd) ctx.diff = dd; return; } if (/^\s*match/i.test(s)) { const mt = normMatch(s.replace(/^[^:=]*[:=]/, '')); if (mt) ctx.match = mt; return; } const mm = s.match(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?)\b/i); if (mm) { ctx.setmin = +mm[1]; return; } takeTags('[' + (/mark|mks|pts|point/i.test(s) ? 'marks' : /\d\s*(s|sec)/i.test(s) ? 'time' : 'x') + ':' + s + ']', ctx); });
       return;
     }
     if ((m = line.match(MEACH))) { finish(); ctx.marks = +m[1]; return; }
@@ -1037,15 +1043,15 @@ function parseQuestions(text, opt = {}) {
     if ((m = line.match(PAS))) { finish(); if (inPassage) flushPassage(); passage = { id: 'p' + (++pcount), body: m[1] || '', section }; inPassage = true; return; }
     if ((m = line.match(NUMQ))) {
       finish(); if (inPassage) { flushPassage(); inPassage = false; }
-      cur = { section, pid: passage ? passage.id : null, body: '', options: [], exp: '', answer: '', difficulty: 'moderate', num: +(m[1] || m[2]), ctx: { ...ctx } };
+      cur = { section, pid: passage ? passage.id : null, body: '', options: [], exp: '', answer: '', num: +(m[1] || m[2]), ctx: { ...ctx } };
       cur.body = takeTags(m[3], cur); mode = 'body'; return;
     }
     if (inPassage) { passage.body += (passage.body ? '\n' : '') + line.trim(); return; }
+    if ((m = line.match(/^\s*\[?\s*(difficulty|level|match(?:ing)?)\s*[:=]\s*([A-Za-z]+)\s*\]?\s*$/i))) { takeTags('[' + m[1] + ': ' + m[2] + ']', cur || ctx); return; }
     if (!cur) return;
-    if ((m = line.match(DIFF))) { cur.difficulty = /^(easy)$/i.test(m[1]) ? 'easy' : /^(difficult|hard)$/i.test(m[1]) ? 'difficult' : 'moderate'; return; }
     if (LTAG.test(line)) { takeTags('[' + line.trim() + ']', cur); return; }
     if ((m = line.match(EXP))) { cur.exp = m[1]; mode = 'exp'; return; }
-    if ((m = line.match(ANS))) { cur.answer = m[1]; mode = 'ans'; return; }
+    if ((m = line.match(ANS))) { cur.answer = takeTags(m[1], cur); mode = 'ans'; return; }
     if (mode !== 'exp' && (m = line.match(OPT))) {
       let raw = m[3].trim(), ok = !!m[1];
       if (/^\*/.test(raw)) { ok = true; raw = raw.replace(/^\*\s*/, ''); }
@@ -1155,24 +1161,7 @@ function needLogin(msg) {
   nav('/auth/login'); return false;
 }
 const nav = p => { if (location.hash === '#' + p) render(); else location.hash = '#' + p; };
-const setView = html => { const v = $('#view'); if (v) { v.innerHTML = html; window.scrollTo(0, 0); setTimeout(hydrateDrawn, 0); } };
-/* Number of questions each candidate actually answers (the draw limit), cached per quiz. null = no limit, so use the full count. */
-const DRAWN = {};
-async function fetchDrawn(ids) {
-  ids = ids.filter(Boolean); if (!ids.length || typeof sb === 'undefined' || !sb) return;
-  try {
-    const { data, error } = await sb.from('question_sets').select('quiz_id,draw_count').in('quiz_id', ids);
-    if (error) throw error;
-    const by = {}; (data || []).forEach(r => { (by[r.quiz_id] = by[r.quiz_id] || []).push(r.draw_count); });
-    ids.forEach(id => { const a = by[id]; DRAWN[id] = a && a.length && a.every(v => v != null && +v > 0) ? a.reduce((t, v) => t + (+v), 0) : null; });
-  } catch (e) { ids.forEach(id => { if (!(id in DRAWN)) DRAWN[id] = null; }); }
-}
-async function hydrateDrawn() {
-  const els = [...document.querySelectorAll('[data-drawid]')]; if (!els.length) return;
-  const need = [...new Set(els.map(e => e.dataset.drawid))].filter(id => !(id in DRAWN));
-  if (need.length) await fetchDrawn(need);
-  els.forEach(e => { const n = DRAWN[e.dataset.drawid]; if (n != null && e.isConnected) e.textContent = n; });
-}
+const setView = html => { const v = $('#view'); if (v) { v.innerHTML = html; window.scrollTo(0, 0); } };
 const skel = (n = 3) => Array.from({ length: n }, () => '<div class="skel"></div>').join('');
 const parseHash = () => { const h = location.hash.replace(/^#/, '') || '/'; const [path, qs] = h.split('?'); return { path: path || '/', query: Object.fromEntries(new URLSearchParams(qs || '')) }; };
 
@@ -1248,28 +1237,30 @@ const ROUTES = [
   [/^\/me(?:\/(quizzes|attempts|settings))?$/, vMe],
   [/^\/create$/, vEditor], [/^\/edit\/([\w-]+)(?:\/(details|questions|publish))?$/, vEditor],
   [/^\/(?:quiz|q)\/([\w-]+)$/, vQuiz],
-  [/^\/leaderboard\/([\w-]+)$/, vLeaderboardFull], [/^\/global-leaderboard$/, vGlobalLeaderboard], [/^\/check-result$/, vCheckResult], [/^\/attempts\/([\w-]+)$/, vAttemptsFull],
+  [/^\/leaderboard\/([\w-]+)$/, vLeaderboardFull], [/^\/global-leaderboard$/, vGlobalLeaderboard], [/^\/attempts\/([\w-]+)$/, vAttemptsFull],
   [/^\/practice\/([\w-]+)$/, vPracticeWeak],
   [/^\/viewers\/([\w-]+)$/, vViewers], [/^\/access\/([\w-]+)$/, vAccess], [/^\/team\/([\w-]+)$/, vTeamRank],
   [/^\/group\/([\w-]+)$/, vGroupLobby], [/^\/grouprank\/([\w-]+)$/, vGroupRank],
   [/^\/take\/([\w-]+)$/, vTake], [/^\/preview\/([\w-]+)$/, vPreview],
   [/^\/result\/([\w-]+)$/, vResult], [/^\/review\/([\w-]+)$/, vReview],
   [/^\/results\/([\w-]+)$/, vOwnerResults],
-  [/^\/admin(?:\/(users|quizzes|attempts|payments))?$/, vAdmin]
+  [/^\/admin(?:\/(users|quizzes|attempts|payments))?$/, vAdmin],
+  [/^\/check(?:\/(\d{6,12}))?$/, vCheck]
 ];
 async function render() {
   const { path, query } = parseHash();
   const cl = V.cleanups; V.cleanups = []; cl.forEach(f => { try { f(); } catch (e) { } });
   const tok = ++V.tok;
+  topBar(true);
   document.body.classList.remove('taking', 'noselect');
   if (!$('#view')) renderChrome();
   closeSheet();
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);
-    if (m) { try { await fn(m.slice(1), query, tok); } catch (e) { console.error(e); if (!stale(tok)) errView(cleanErr(e)); } navHighlight(); return; }
+    if (m) { try { await fn(m.slice(1), query, tok); } catch (e) { console.error(e); if (!stale(tok)) errView(cleanErr(e)); } if (!stale(tok)) topBar(false); navHighlight(); return; }
   }
   setView(`<div class="wrap"><div class="empty">${ic('compass', 34)}<h3 class="h2">Page not found</h3><p class="gap0"><a class="link" href="#/">Go home</a></p></div></div>`);
-  navHighlight();
+  topBar(false); navHighlight();
 }
 function errView(msg) {
   setView(`<div class="wrap"><div class="empty">${ic('alert', 34)}<h3 class="h2">Something went wrong</h3><p class="gap0">${esc(msg)}</p><div class="row gap" style="justify-content:center"><button class="btn" data-act="reload">Try again</button><a class="btn ghost" href="#/">Home</a></div></div></div>`);
@@ -1290,7 +1281,7 @@ function slip(q, extra = '') {
   ].join(' ');
   return `<div class="slip"><a href="#/quiz/${esc(q.share_code)}" style="display:block"><div class="row wrapf" style="gap:6px">${b}</div>
     <h3>${esc(q.title)}</h3><div class="mut sm">by @${esc(q.owner_name || 'user')}</div>
-    <div class="meta"><span>${ic('help', 14)} <span data-drawid="${esc(q.id)}">${(DRAWN[q.id] != null ? DRAWN[q.id] : q.question_count) || 0}</span> questions</span><span>${ic('clock', 14)} ${q.duration_sec ? q.duration_sec + 's' : q.duration_min + ' min'}</span>${S.me && q.owner_id === S.me.id && q.views_count != null ? `<span>${ic('eye', 14)} ${q.views_count}</span>` : ''}<span>${ic('users', 14)} ${q.attempts_count || 0}</span><span>${ic('heart', 14)} ${q.likes_count || 0}</span></div></a>${extra}</div>`;
+    <div class="meta"><span>${ic('help', 14)} ${q.question_count || 0} questions</span><span>${ic('clock', 14)} ${q.duration_sec ? q.duration_sec + 's' : q.duration_min + ' min'}</span>${S.me && q.owner_id === S.me.id && q.views_count != null ? `<span>${ic('eye', 14)} ${q.views_count}</span>` : ''}<span>${ic('users', 14)} ${q.attempts_count || 0}</span><span>${ic('heart', 14)} ${q.likes_count || 0}</span></div></a>${extra}</div>`;
 }
 const keyChip = code => `<button class="keychip" data-act="copy" data-v="${esc(code)}" aria-label="Copy quiz key">${ic('key', 13)}<span>${esc(String(code || '').toUpperCase())}</span>${ic('copy', 12)}</button>`;
 const emptyBox = (icon, title, sub = '') => `<div class="empty">${ic(icon, 32)}<div class="b" style="color:var(--tx)">${esc(title)}</div>${sub ? `<div class="sm gap0">${sub}</div>` : ''}</div>`;
@@ -1517,12 +1508,14 @@ async function vHome(a, q, tok) {
       <div class="row gap wrapf"><a class="btn brass" href="#/qb2">${ic('graduation-cap', 18)} Student hub</a><a class="btn" href="#/create">${ic('plus', 18)} Create a quiz</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`
     : `<div class="hero"><h1 class="h1">Build a quiz. Share the link. See who tops the board.</h1>
       <p class="mut gap0">Mock exams for JAMB, Post-UTME, WAEC, school tests and fun challenges, with timers, anti-cheat, leaderboards and instant results.</p>
-      <div class="row gap wrapf"><a class="btn brass" href="#/auth/signup">Create free account</a><a class="btn" href="#/auth/login">Sign in</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`;
-  const join = `<div class="card tight gap"><div class="row"><input class="inp" id="join-code" placeholder="Have a quiz code or link?" autocapitalize="none" style="flex:1"><button class="btn" data-act="join">Open</button></div><div class="row gap0"><a class="btn ghost block" href="#/check-result">${ic('search',15)} Check a result with its code</a></div></div>`;
+      <div class="row gap wrapf"><a class="btn brass" href="#/auth/signup">Create free account</a><a class="btn" href="#/auth/login">Sign in</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`;
+  const join = `<div class="card tight gap"><div class="row"><input class="inp" id="join-code" placeholder="Have a quiz code or link?" autocapitalize="none" style="flex:1"><button class="btn" data-act="join">Open</button></div></div>`;
   const warn = li && me.banned ? `<div class="card gap" style="border-color:var(--bad)"><b class="bad">Your account is suspended.</b><div class="sm mut">You can browse, but you cannot take or create quizzes. Contact the admin.</div></div>` : '';
   const qa = `<div class="card tight gap"><div class="row"><div class="grow"><b>New here?</b><div class="sm mut">How to take quizzes, create them, and use the bulk importer.</div></div><button class="btn sm brass" data-act="guide-open">Open guide</button></div></div>`;
-  setView(`<div class="wrap">${hero}${warn}${qa}${join}<div id="home-cont"></div><div id="home-lists">${skel(3)}</div></div>`);
+  const chk = `<div class="card tight gap"><div class="row"><div class="grow"><b>Check a result</b><div class="sm mut">Have a result code? Check it on any phone.</div></div><a class="btn sm" href="#/check">${ic('key', 14)} Enter code</a></div></div>`;
+  setView(`<div class="wrap">${hero}${warn}<div id="home-rank"></div>${qa}${join}${chk}<div id="home-cont"></div><div id="home-lists">${skel(3)}</div></div>`);
   $('#join-code').addEventListener('keydown', e => { if (e.key === 'Enter') ACT.join(); });
+  if (li) loadGlobalRank('#home-rank');
 
   const jobs = [
     db(sb.from('quizzes').select(QCOLS).eq('status', 'published').eq('visibility', 'public').eq('featured', true).order('published_at', { ascending: false }).limit(4)),
@@ -1536,7 +1529,7 @@ async function vHome(a, q, tok) {
   const [feat, pop, latest, ongoing, invites] = await Promise.all(jobs.map(p => p.catch(() => [])));
   if (stale(tok)) return;
   const cont = (ongoing || []).filter(x => x.quizzes && x.quizzes.allow_resume && !x.quizzes.anticheat);
-  $('#home-cont').innerHTML = (cont.length ? secT('Continue where you stopped') + cont.map(x => `<a class="slip" href="#/take/${x.id}"><span class="badge ok">In progress</span><h3>${esc(x.quizzes.title)}</h3><div class="meta"><span>${ic('clock', 14)} ${fmtClock((new Date(x.expires_at) - Date.now()) / 1000)} left</span></div></a>`).join('') : '');
+  if (cont.length) $('#home-cont').innerHTML = secT('Continue where you stopped') + cont.map(x => `<a class="slip" href="#/take/${x.id}"><span class="badge ok">In progress</span><h3>${esc(x.quizzes.title)}</h3><div class="meta"><span>${ic('clock', 14)} ${fmtClock((new Date(x.expires_at) - Date.now()) / 1000)} left</span></div></a>`).join('');
   const inv = (invites || []).map(x => x.quizzes).filter(Boolean).filter(z => z.status === 'published');
   let h = '';
   if (inv.length) h += secT('Invited to you') + '<div class="slist">' + inv.map(z => slip(z)).join('') + '</div>';
@@ -1550,26 +1543,6 @@ ACT.join = () => {
   let v = ($('#join-code').value || '').trim(); if (!v) return;
   const m = v.match(/#\/(?:q|quiz)\/([\w-]+)/); if (m) v = m[1];
   v = v.replace(/[^\w-]/g, ''); if (/^[a-f0-9]{8}$/i.test(v)) v = v.toLowerCase(); nav('/q/' + v);
-};
-
-/* ---------- public result-code lookup ---------- */
-async function vCheckResult() {
-  setView(`<div class="wrap narrow"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back',18)}</button><div class="grow"><h1 class="h2">Check a result</h1><div class="xs mut">Enter the candidate's 6–10 digit result code</div></div></div><div class="card gap"><label class="lbl" for="result-code">Result code</label><input class="inp" id="result-code" inputmode="numeric" maxlength="10" placeholder="e.g. 4829175603"><div class="err" id="result-code-err"></div><button class="btn brass block gap" id="result-code-btn" data-act="result-code-check">${ic('search',16)} Find result</button></div><div id="result-code-out"></div></div>`);
-}
-ACT['result-code-check'] = async btn => {
-  const code = ($('#result-code').value || '').replace(/\D/g,'');
-  $('#result-code-err').textContent = ''; $('#result-code-out').innerHTML = '';
-  if (code.length < 6 || code.length > 10) { $('#result-code-err').textContent = 'Enter a valid 6–10 digit code.'; return; }
-  busy(btn,true);
-  try {
-    const d = await rpc('check_result_code',{p_code:code});
-    if (!d || !d.found) { $('#result-code-err').textContent = 'No result was found for that code. Check the digits and try again.'; return; }
-    if (d.status === 'ongoing') { $('#result-code-out').innerHTML = `<div class="card gap"><span class="badge warn">In progress</span><div class="b gap0">This attempt has not been submitted yet.</div></div>`; return; }
-    if (!d.visible || !d.result) { $('#result-code-out').innerHTML = `<div class="card gap"><span class="badge warn">Result unavailable</span><div class="sm mut gap0">The quiz creator has not made this result visible yet.</div></div>`; return; }
-    const r=d.result, rk=d.rank;
-    $('#result-code-out').innerHTML = `<div class="card gap" style="animation:resultReveal .45s ease both"><div class="xs mut">VERIFIED QUIZBUILT RESULT</div><h2 class="h2 gap0">${esc(d.name || 'Candidate')}</h2><div class="sm mut">${esc(d.quiz_title || 'Quiz')}</div><div class="seal gap"><div><b>${esc(num(r.score))}/${esc(num(r.total))}</b><span>${esc(pct2(r.percentage))}%</span></div></div><div class="stats"><div class="stat"><b>${num(r.correct)}</b><span>Correct</span></div><div class="stat"><b>${num(r.wrong)}</b><span>Wrong</span></div><div class="stat"><b>${num(r.skipped)}</b><span>Skipped</span></div></div>${rk?`<div class="row between gap"><span class="mut sm">Leaderboard position</span><b>#${num(rk.position)} of ${num(rk.participants)}</b></div>`:''}<div class="hint gap0">${r.pending_review?'Some essay answers may still be awaiting manual review.':'This result is visible according to the quiz creator’s result settings.'}</div></div>`;
-  } catch(e) { $('#result-code-err').textContent = cleanErr(e); }
-  finally { busy(btn,false); }
 };
 
 /* ============================================================
@@ -1711,7 +1684,7 @@ const DEF = {
   fifty_count: 2, auto_advance: false, exam_mode: false, group_challenge: false, intake_form: [], show_percentage: true, visibility: 'public',
   is_paid: false, price_amount: null, price_currency: 'NGN',
   prize_enabled: false, prize_mode: 'top3', prize_text: { desc: '' },
-  time_decay_enabled: false, negative_marking_mode: 'none', negative_marking_fraction: 0.25, waec_mode: false, access_code_required: false, team_challenge: false, team_names: ['Boys', 'Girls'], essay_media: true
+  time_decay_enabled: false, negative_marking_mode: 'none', negative_marking_fraction: 0.25, waec_mode: false, access_code_required: false, team_challenge: false, team_names: ['Boys', 'Girls'], essay_media: true, rounding_mode: 'two_dp', channel_gate: false
 };
 const edQ = id => E.qs.find(x => x.id === id);
 const numOf = q => { let n = 0; for (const x of E.qs) { if (x.type !== 'passage') n++; if (x === q) return x.type === 'passage' ? 'P' : n; } return '?'; };
@@ -1727,12 +1700,13 @@ async function edLoad(id) {
   ]);
   const km = {}; keys.forEach(k => km[k.question_id] = k);
   E.quiz = quiz; E.vis = quiz.visibility; E.deleted = []; E.delSets = []; E.dirty = false;
-  E.sets = sets.map(s => ({ id: s.id, name: s.name, position: s.position, obj_marks: s.obj_marks, time_limit_min: s.time_limit_min, draw_count: s.draw_count, draw_easy: s.draw_easy, draw_moderate: s.draw_moderate, draw_difficult: s.draw_difficult, target_marks: s.target_marks }));
+  E.sets = sets.map(s => ({ id: s.id, name: s.name, position: s.position, obj_marks: s.obj_marks, time_limit_min: s.time_limit_min, draw_count: s.draw_count ?? null, draw_easy: s.draw_easy ?? null, draw_moderate: s.draw_moderate ?? null, draw_difficult: s.draw_difficult ?? null, target_marks: s.target_marks ?? null }));
   E.qs = qs.map(q => ({
     id: q.id, set_id: q.set_id, parent_id: q.parent_id, type: q.type, body: q.body || '', options: q.options || [], multi: !!q.multi,
     marks: +q.marks, time_limit_sec: q.time_limit_sec == null ? null : +q.time_limit_sec,
     decay_start_sec: q.decay_start_sec == null ? 5 : +q.decay_start_sec,
-    decay_per_sec: q.decay_per_sec == null ? 0.25 : +q.decay_per_sec, difficulty: ['easy','moderate','difficult'].includes(String(q.difficulty || '').toLowerCase()) ? String(q.difficulty).toLowerCase() : 'moderate', match_mode: ['exact','smart','contains'].includes(q.match_mode) ? q.match_mode : 'smart',
+    decay_per_sec: q.decay_per_sec == null ? 0.25 : +q.decay_per_sec,
+    difficulty: q.difficulty || 'moderate', match_mode: q.match_mode || 'smart',
     correct: km[q.id] ? (km[q.id].correct || []) : [], explanation: km[q.id] ? (km[q.id].explanation || '') : '', _open: false
   }));
   if (!E.sets.length) { E.sets = [{ id: uid(), name: 'Section 1', position: 0 }]; E.dirty = true; }
@@ -1795,8 +1769,16 @@ function edRenderDetails() {
       <option value="full" ${q.negative_marking_mode === 'full' ? 'selected' : ''}>Full question marks</option>
       <option value="custom" ${q.negative_marking_mode === 'custom' ? 'selected' : ''}>Custom fraction × question marks</option>
     </select>
-    <div id="sub-negcustom" class="sub" ${q.negative_marking_mode === 'custom' ? '' : 'hidden'}><label class="lbl" for="d-negfrac">Custom penalty fraction</label><input class="inp" id="d-negfrac" type="number" min="0" max="10" step="0.01" value="${q.negative_marking_fraction ?? 0.25}"><div class="hint">Example: 0.36 means a wrong answer deducts 0.36 × the question's marks. Final scores can be negative.</div></div>
-    <label class="lbl" for="d-rounding">Final score rounding</label><select class="inp" id="d-rounding"><option value="whole_end" ${(q.rounding_mode||'two_dp')==='whole_end'?'selected':''}>Round once at the end</option><option value="two_dp" ${(q.rounding_mode||'two_dp')==='two_dp'?'selected':''}>Keep 2 decimal places</option><option value="whole_each" ${(q.rounding_mode||'two_dp')==='whole_each'?'selected':''}>Round each set before adding</option></select><div class="hint">Rounding changes the displayed score. Percentage and ranking use the exact unrounded total.</div>`)}
+    <div id="sub-negcustom" class="sub" ${q.negative_marking_mode === 'custom' ? '' : 'hidden'}><label class="lbl" for="d-negfrac">Custom penalty fraction</label><input class="inp" id="d-negfrac" type="number" min="0" max="10" step="0.01" value="${q.negative_marking_fraction ?? 0.25}"><div class="hint">Example: 0.36 means a wrong answer deducts 0.36 × the question's marks. Final scores can be negative.</div></div>`)}
+  ${accSec('chart', 'Score display and prompts', `
+    <label class="lbl" for="d-round">How final scores are rounded</label>
+    <select class="inp" id="d-round">
+      <option value="whole_end" ${q.rounding_mode === 'whole_end' ? 'selected' : ''}>Round once at the end, to a whole number</option>
+      <option value="two_dp" ${(q.rounding_mode || 'two_dp') === 'two_dp' ? 'selected' : ''}>Keep two decimal places (default)</option>
+      <option value="whole_each" ${q.rounding_mode === 'whole_each' ? 'selected' : ''}>Round each subject, then add them up</option>
+    </select>
+    <div class="hint">This matters when you scale a set to a fixed number of marks. Rounding once at the end avoids small rounding errors adding up across subjects. Rankings always use the exact score.</div>
+    ${swRow('d-chgate', 'Ask people to follow the WhatsApp channel before starting', 'Off by default. When on, people see the follow prompt before the instructions.', q.channel_gate)}`)}
   ${accSec('refresh', 'Attempts and behaviour', `
     ${swRow('d-waec', 'WAEC exam mode', 'Each question set is a subject. Objective questions come first, then essay. Results show per subject, out of 100, graded A1 to F9, with no overall total.', q.waec_mode, { reveal: 'sub-waec' })}
     <div class="sub" id="sub-waec" ${q.waec_mode ? '' : 'hidden'}><div class="hint">Open the Questions tab, pick each subject, and set how many marks (out of 100) the objective part carries. The essay part gets the rest. Leave it empty for 40. With no essay questions, objective carries all 100.</div></div>
@@ -1840,7 +1822,6 @@ function edRenderDetails() {
     <div id="inv-btn" ${q.visibility === 'private' ? '' : 'hidden'}><button class="btn block gap0" data-act="inv-open">${ic('users', 18)} Manage invited people</button></div>
     ${swRow('d-login', 'Ask people to sign in or create an account first', 'Shown before they can start.', q.require_login)}
     ${swRow('d-guest', 'Let people take it without an account', 'They can pick a display name or stay anonymous.', q.allow_guest)}
-    ${swRow('d-channel-gate', 'Require following the channel before starting', 'Optional promotion gate. Off by default; candidates can start normally.', !!q.channel_gate)}
     ${swRow('d-sched', 'Schedule the quiz', 'Set when the quiz opens and closes.', q.schedule_enabled, { reveal: 'sub-sched' })}
     <div class="sub" id="sub-sched" ${q.schedule_enabled ? '' : 'hidden'}><label class="lbl" for="d-start">Opens</label><input class="inp" type="datetime-local" id="d-start" value="${toLocalInput(q.starts_at)}"><label class="lbl" for="d-end">Closes</label><input class="inp" type="datetime-local" id="d-end" value="${toLocalInput(q.ends_at)}"></div>
     ${link}`)}
@@ -1987,7 +1968,8 @@ function edReadDetails() {
     fifty_fifty: c('d-fifty'), fifty_count: clamp(parseInt(v('d-fc'), 10) || 2, 1, 50), auto_advance: c('d-auto'), exam_mode: c('d-exam'), group_challenge: c('d-group') && !c('d-team') && !c('d-acc'), intake_form: intake, visibility: E.vis,
     is_paid: c('d-paid'), price_amount: c('d-paid') ? (parseFloat(v('d-price')) || 0) : null, price_currency: v('d-curr'),
     prize_enabled: c('d-prize'), prize_mode: (($('#pz-seg .on') || {}).dataset || {}).v || 'top3', prize_text: { desc: $('#d-ptext') ? $('#d-ptext').value.trim() : '' },
-    time_decay_enabled: c('d-decay'), waec_mode: c('d-waec'), access_code_required: c('d-acc'), essay_media: c('d-essaymedia'), team_challenge: c('d-team'), team_names: tnames, negative_marking_mode: negMode, negative_marking_fraction: negMode === 'custom' ? negFrac : 0.25, channel_gate: c('d-channel-gate'), rounding_mode: v('d-rounding')
+    time_decay_enabled: c('d-decay'), waec_mode: c('d-waec'), access_code_required: c('d-acc'), essay_media: c('d-essaymedia'), team_challenge: c('d-team'), team_names: tnames, negative_marking_mode: negMode, negative_marking_fraction: negMode === 'custom' ? negFrac : 0.25,
+    rounding_mode: v('d-round'), channel_gate: c('d-chgate')
   };
 }
 async function edSaveDetails(silent) {
@@ -2056,11 +2038,7 @@ function edRenderQs() {
       <label class="lbl" for="set-marks">Marks for every question in this set</label><div class="row"><input class="inp" id="set-marks" type="number" inputmode="decimal" min="0" step="0.5" placeholder="e.g. 2"><button class="btn" data-act="set-marks">Apply to all</button></div><div class="hint">Change one question's marks in the box on its card.</div>
       <label class="lbl" for="set-obj">WAEC mode: objective marks (out of 100)</label><input class="inp" id="set-obj" data-inp="setobj" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="40" value="${aset.obj_marks == null ? '' : aset.obj_marks}"><div class="hint">Only used when WAEC exam mode is on. The essay part carries the rest. With no essay questions, objective carries all 100.</div>
       <label class="lbl" for="set-time">Time for this subject (minutes)</label><input class="inp" id="set-time" data-inp="settime" type="number" inputmode="decimal" min="0.5" max="600" step="0.5" placeholder="Uses the quiz time" value="${aset.time_limit_min == null ? '' : aset.time_limit_min}"><div class="hint">Example: 3, 4, 5 or 6. Used when someone takes only this subject. If every subject has a time, a person taking all subjects gets the total.</div>
-      <hr class="sep"><div class="b">Random question draw</div><div class="hint">Available in this set: ${cnt} questions — ${['easy','moderate','difficult'].map(d=>`${E.qs.filter(x=>x.set_id===E.active&&x.type!=='passage'&&(x.difficulty||'moderate')===d).length} ${d}`).join(' · ')}. Difficulty is hidden from candidates.</div>
-      <label class="lbl" for="set-draw">Questions each candidate receives</label><input class="inp" id="set-draw" data-inp="setdraw" type="number" min="1" max="${cnt||1}" value="${aset.draw_count ?? ''}" placeholder="Blank = all available questions"><div class="hint">Leave blank to give every candidate all questions. If you set difficulty quotas below, their sum becomes the draw count.</div>
-      <div class="row gap0"><div class="grow"><label class="lbl">Easy draw</label><input class="inp" data-inp="seteasy" type="number" min="0" max="${cnt}" value="${aset.draw_easy ?? ''}" placeholder="Any"></div><div class="grow"><label class="lbl">Moderate draw</label><input class="inp" data-inp="setmoderate" type="number" min="0" max="${cnt}" value="${aset.draw_moderate ?? ''}" placeholder="Any"></div><div class="grow"><label class="lbl">Difficult draw</label><input class="inp" data-inp="setdifficult" type="number" min="0" max="${cnt}" value="${aset.draw_difficult ?? ''}" placeholder="Any"></div></div>
-      <div class="hint">Example: 5 easy + 10 moderate + 5 difficult gives each candidate 20 questions. If a category has too few questions, the draw fills remaining places from the other available difficulties.</div>
-      <label class="lbl" for="set-target">Target marks for this set (optional)</label><input class="inp" id="set-target" data-inp="settarget" type="number" min="0.01" step="0.01" value="${aset.target_marks ?? ''}" placeholder="Blank = use selected questions' actual marks"><div class="hint">Scores are scaled from the total marks of the selected questions to this target. Negative scores remain negative.</div>
+      ${edDrawBox(aset)}
       <button class="btn danger sm gap0" data-act="set-del">${ic('trash', 14)} Delete this set</button></div>
     <div class="sec-t"><h2 class="h2" style="font-size:17px" id="set-total">${cnt} question${cnt === 1 ? '' : 's'} · ${num(marks)} marks</h2></div>
     <div id="qlist">${setQs.map(q => qGroup(q)).join('') || emptyBox('help', 'No questions in this set yet', 'Add one below, or use Bulk import to paste many at once.')}</div>
@@ -2069,8 +2047,10 @@ function edRenderQs() {
       <button class="tile" data-act="q-add" data-t="passage">${ic('file', 22)}Passage</button><button class="tile" data-act="q-add" data-t="essay">${ic('edit', 22)}Essay</button>
       <button class="tile" data-act="q-add" data-t="fib">${ic('help', 22)}Fill in the blank</button></div></div>`;
   window.scrollTo(0, y);
+  edDrawRefresh();
 }
 function edTotals() {
+  edDrawRefresh();
   const el = $('#set-total'); if (!el) return; const a = E.qs.filter(q => q.set_id === E.active && q.type !== 'passage');
   el.textContent = `${a.length} question${a.length === 1 ? '' : 's'} · ${num(a.reduce((z, q) => z + (+q.marks || 0), 0))} marks`;
 }
@@ -2085,7 +2065,7 @@ function qGroup(q) {
 }
 function qCard(q) {
   const n = numOf(q), open = !!q._open, isP = q.type === 'passage', child = !!q.parent_id;
-  const head = `<div class="qh"><div class="qn">${n}</div><div class="qsum" data-act="q-toggle" data-id="${q.id}"><div class="trunc" style="color:var(--tx)">${esc(snippet(q.body, 60))}</div><div class="xs dim">${TYPE_LBL[q.type]}</div></div>
+  const head = `<div class="qh"><div class="qn">${n}</div><div class="qsum" data-act="q-toggle" data-id="${q.id}"><div class="trunc" style="color:var(--tx)">${esc(snippet(q.body, 60))}</div><div class="xs dim">${TYPE_LBL[q.type]}${isP ? '' : ' · ' + DIFF_LBL[q.difficulty || 'moderate']}</div></div>
     ${isP ? '' : `<label class="mk-in"><input type="number" inputmode="decimal" min="0" step="0.5" value="${q.marks}" data-qf="marks" data-q="${q.id}" aria-label="Marks for question ${n}"><span>marks</span></label>`}
     <button class="iconbtn qdel" data-act="q-del" data-id="${q.id}" aria-label="Delete this question">${ic('trash', 17)}</button></div>`;
   let inner = '';
@@ -2093,7 +2073,6 @@ function qCard(q) {
     inner = `<div class="qbodyed"><div class="row" style="gap:8px;margin-bottom:6px"><button class="btn sm" data-act="q-up" data-id="${q.id}">${ic('up', 14)} Move up</button><button class="btn sm" data-act="q-down" data-id="${q.id}">${ic('down', 14)} Move down</button></div>`;
     if (!child) inner += `<label class="lbl" style="margin-top:0">Question set</label><select class="inp" data-chg="q-set" data-q="${q.id}">${E.sets.map(s => `<option value="${s.id}" ${s.id === q.set_id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>`;
     inner += `<label class="lbl">${isP ? 'Passage' : 'Question'}</label>${rte({ html: q.body, ph: isP ? 'Type or paste the passage…' : 'Type question', attrs: `data-q="${q.id}" data-f="body"` })}`;
-    if (!isP) inner += `<div class="row gap0"><div class="grow"><label class="lbl">Difficulty</label><select class="inp" data-chg="q-difficulty" data-q="${q.id}"><option value="easy" ${(q.difficulty || 'moderate') === 'easy' ? 'selected' : ''}>Easy</option><option value="moderate" ${(q.difficulty || 'moderate') === 'moderate' ? 'selected' : ''}>Moderate</option><option value="difficult" ${(q.difficulty || 'moderate') === 'difficult' ? 'selected' : ''}>Difficult</option></select></div>${q.type === 'fib' ? `<div class="grow"><label class="lbl">Answer matching</label><select class="inp" data-chg="q-match" data-q="${q.id}"><option value="exact" ${(q.match_mode||'smart')==='exact'?'selected':''}>Exact</option><option value="smart" ${(q.match_mode||'smart')==='smart'?'selected':''}>Smart (typos/format)</option><option value="contains" ${(q.match_mode||'smart')==='contains'?'selected':''}>Phrase in answer</option></select></div>` : ''}</div>`;
     if (q.type === 'mcq') {
       inner += q.options.map((o, i) => `<div class="opt-e"><div class="ol">${LETTERS[i] || i + 1}</div><div class="grow">${rte({ html: o.text, ph: 'Option ' + (LETTERS[i] || i + 1), compact: true, attrs: `data-q="${q.id}" data-o="${o.id}"` })}</div>
         <label class="ck"><input type="${q.multi ? 'checkbox' : 'radio'}" name="ok-${q.id}" data-chg="opt-ok" data-q="${q.id}" data-o="${o.id}" ${q.correct.includes(o.id) ? 'checked' : ''}>Answer</label>
@@ -2106,13 +2085,14 @@ function qCard(q) {
     } else if (q.type === 'tf') {
       inner += `<div class="seg gap" data-q="${q.id}"><button data-act="tf-set" data-q="${q.id}" data-v="T" class="${q.correct[0] === 'T' ? 'on' : ''}">True is correct</button><button data-act="tf-set" data-q="${q.id}" data-v="F" class="${q.correct[0] === 'F' ? 'on' : ''}">False is correct</button></div>`;
     } else if (q.type === 'fib') {
-      inner += `<label class="lbl">Accepted answers</label><div class="hint" style="margin-top:0">Add synonyms, accepted terminology and alternative correct phrasings as separate answers. Smart mode also ignores case/punctuation and minor spelling errors; it does not guess meaning from related words.</div>`;
+      inner += `<label class="lbl">Accepted answers</label><div class="hint" style="margin-top:0">Add every wording that should count. Capital letters, punctuation and small typos are forgiven in Smart marking.</div><select class="inp gap0" data-chg="q-match" data-q="${q.id}"><option value="smart" ${(q.match_mode || 'smart') === 'smart' ? 'selected' : ''}>Smart marking (recommended)</option><option value="contains" ${q.match_mode === 'contains' ? 'selected' : ''}>Smart, and accept longer answers that contain it</option><option value="exact" ${q.match_mode === 'exact' ? 'selected' : ''}>Strict: wording must match (capitals ignored)</option></select>`;
       inner += (q.correct.length ? q.correct : ['']).map((a, i) => `<div class="row gap0"><input class="inp" data-qa="${i}" data-q="${q.id}" value="${esc(a)}" placeholder="Correct answer"><button class="iconbtn" data-act="fib-del" data-q="${q.id}" data-i="${i}" aria-label="Remove">${ic('x', 15)}</button></div>`).join('');
       inner += `<button class="btn sm gap0" data-act="fib-add" data-q="${q.id}">${ic('plus', 14)} Add another accepted answer</button>`;
     } else if (q.type === 'essay') {
       inner += `<div class="hint">Essays are marked by you after the person submits. Open the quiz results to give marks.</div>`;
     }
     if (!isP) {
+      inner += diffHtml(q);
       inner += `<div class="card tight gap" style="margin-top:12px"><div class="b sm">Per-question timer and mark decay</div>
         <div class="row gap0"><div class="grow"><label class="lbl">Time limit (sec)</label><input class="inp" type="number" min="1" max="3600" step="1" data-qf="time_limit_sec" data-q="${q.id}" value="${q.time_limit_sec == null ? '' : q.time_limit_sec}" placeholder="Off"></div>
         <div class="grow"><label class="lbl">Grace period (sec)</label><input class="inp" type="number" min="0" max="3600" step="1" data-qf="decay_start_sec" data-q="${q.id}" value="${q.decay_start_sec ?? 5}"></div>
@@ -2140,7 +2120,6 @@ document.addEventListener('input', e => {
     else if (t.dataset.f === 'explanation') q.explanation = html;
     edDirty();
   } else if (t.dataset.qf === 'marks') { const q = edQ(t.dataset.q); if (q) { q.marks = Math.max(0, parseFloat(t.value) || 0); E.lastMarks = q.marks || E.lastMarks; edDirty(); edTotals(); } }
-  else if (t.dataset.qf === 'difficulty') { const q = edQ(t.dataset.q); if (q) { q.difficulty = ['easy','moderate','difficult'].includes(t.value) ? t.value : 'moderate'; edDirty(); } }
   else if (['time_limit_sec','decay_start_sec','decay_per_sec'].includes(t.dataset.qf)) {
     const q = edQ(t.dataset.q); if (!q) return;
     if (t.dataset.qf === 'time_limit_sec') q.time_limit_sec = t.value.trim() === '' ? null : clamp(parseInt(t.value, 10) || 1, 1, 3600);
@@ -2160,8 +2139,6 @@ CHG['q-multi'] = el => {
   const q = edQ(el.dataset.q); if (!q) return; q.multi = el.checked; if (!q.multi && q.correct.length > 1) q.correct = q.correct.slice(0, 1);
   edDirty(); q._open = true; edRenderQs();
 };
-CHG['q-difficulty'] = el => { const q = edQ(el.dataset.q); if (!q) return; q.difficulty = ['easy','moderate','difficult'].includes(el.value) ? el.value : 'moderate'; edDirty(); };
-CHG['q-match'] = el => { const q = edQ(el.dataset.q); if (!q) return; q.match_mode = ['exact','smart','contains'].includes(el.value) ? el.value : 'smart'; edDirty(); };
 CHG['q-set'] = el => {
   const q = edQ(el.dataset.q); if (!q) return; const target = el.value;
   const ids = new Set([q.id, ...E.qs.filter(x => x.parent_id === q.id).map(x => x.id)]);
@@ -2171,11 +2148,6 @@ CHG['q-set'] = el => {
 };
 INP.settime = el => { const st = E.sets.find(x => x.id === E.active); if (st) { st.time_limit_min = el.value === '' ? null : Math.max(0.5, Math.min(600, +el.value)); edDirty(); } };
 INP.setobj = el => { const st = E.sets.find(x => x.id === E.active); if (st) { st.obj_marks = el.value === '' ? null : Math.max(0, Math.min(100, +el.value)); edDirty(); } };
-INP.setdraw = el => { const st=E.sets.find(x=>x.id===E.active); if(st){st.draw_count=el.value===''?null:Math.max(1,Math.floor(+el.value||1)); edDirty();} };
-INP.seteasy = el => { const st=E.sets.find(x=>x.id===E.active); if(st){st.draw_easy=el.value===''?null:Math.max(0,Math.floor(+el.value||0)); edDirty();} };
-INP.setmoderate = el => { const st=E.sets.find(x=>x.id===E.active); if(st){st.draw_moderate=el.value===''?null:Math.max(0,Math.floor(+el.value||0)); edDirty();} };
-INP.setdifficult = el => { const st=E.sets.find(x=>x.id===E.active); if(st){st.draw_difficult=el.value===''?null:Math.max(0,Math.floor(+el.value||0)); edDirty();} };
-INP.settarget = el => { const st=E.sets.find(x=>x.id===E.active); if(st){st.target_marks=el.value===''?null:Math.max(0.01,+el.value||0.01); edDirty();} };
 INP.setname = el => { const s = E.sets.find(x => x.id === E.active); if (s) { s.name = el.value; const c = $(`.chip[data-id="${s.id}"]`); if (c) c.textContent = `${s.name || 'Untitled'} (${E.qs.filter(q => q.set_id === s.id && q.type !== 'passage').length})`; edDirty(); } };
 ACT['set-sel'] = el => { E.active = el.dataset.id; edRenderQs(); };
 ACT['set-add'] = () => {
@@ -2194,7 +2166,7 @@ ACT['set-del'] = async () => {
 ACT['q-toggle'] = el => { const q = edQ(el.dataset.id); if (q) { q._open = !q._open; edRenderQs(); } };
 ACT['q-add'] = el => {
   const type = el.dataset.t, pid = el.dataset.p || null; const parent = pid ? edQ(pid) : null;
-  const q = { id: uid(), set_id: parent ? parent.set_id : E.active, parent_id: pid, type, body: '', options: [], multi: false, marks: E.lastMarks || 1, difficulty: 'moderate', time_limit_sec: null, decay_start_sec: 5, decay_per_sec: 0.25, correct: [], explanation: '', _open: true };
+  const q = { id: uid(), set_id: parent ? parent.set_id : E.active, parent_id: pid, type, body: '', options: [], multi: false, marks: E.lastMarks || 1, time_limit_sec: null, decay_start_sec: 5, decay_per_sec: 0.25, difficulty: E.lastDiff || 'moderate', match_mode: 'smart', correct: [], explanation: '', _open: true };
   if (type === 'mcq') q.options = [0, 1, 2, 3].map(() => ({ id: sid(), text: '' }));
   if (type === 'tf') q.options = [{ id: 'T', text: 'True' }, { id: 'F', text: 'False' }];
   if (type === 'fib') q.correct = [''];
@@ -2247,8 +2219,7 @@ async function edSave(manual) {
   try {
     const qid = E.quiz.id;
     E.sets.forEach((s, i) => s.position = i);
-    for (const st of E.sets) { const available=E.qs.filter(x=>x.set_id===st.id&&x.type!=='passage').length; const quota=[st.draw_easy,st.draw_moderate,st.draw_difficult].some(v=>v!==null&&v!==undefined&&v!==''); const n=quota?[st.draw_easy,st.draw_moderate,st.draw_difficult].reduce((a,v)=>a+(v==null||v===''?0:+v),0):(+st.draw_count||0); if(quota&&n<1) throw new Error(`Set "${st.name}": difficulty quotas must add up to at least 1.`); if(n>available) throw new Error(`Set "${st.name}": you cannot draw ${n} questions when only ${available} are available.`); if(st.target_marks!==null&&st.target_marks!==undefined&&st.target_marks!==''&&(+st.target_marks)<=0) throw new Error(`Set "${st.name}": target marks must be greater than zero.`); }
-    await db(sb.from('question_sets').upsert(E.sets.map(s => { const quota = [s.draw_easy,s.draw_moderate,s.draw_difficult].some(v=>v!==null&&v!==undefined&&v!==''); const totalDraw = quota ? [s.draw_easy,s.draw_moderate,s.draw_difficult].reduce((a,v)=>a+(v==null||v===''?0:+v),0) : (s.draw_count==null||s.draw_count===''?null:+s.draw_count); return { id: s.id, quiz_id: qid, name: (s.name || '').trim() || 'Section', position: s.position, obj_marks: s.obj_marks == null || s.obj_marks === '' ? null : +s.obj_marks, time_limit_min: s.time_limit_min == null || s.time_limit_min === '' ? null : +s.time_limit_min, draw_count: totalDraw, draw_easy: quota ? +(s.draw_easy||0) : null, draw_moderate: quota ? +(s.draw_moderate||0) : null, draw_difficult: quota ? +(s.draw_difficult||0) : null, target_marks: s.target_marks == null || s.target_marks === '' ? null : +s.target_marks }; })));
+    await db(sb.from('question_sets').upsert(E.sets.map(s => ({ id: s.id, quiz_id: qid, name: (s.name || '').trim() || 'Section', position: s.position, obj_marks: s.obj_marks == null || s.obj_marks === '' ? null : +s.obj_marks, time_limit_min: s.time_limit_min == null || s.time_limit_min === '' ? null : +s.time_limit_min, draw_count: numOrNull(s.draw_count), draw_easy: numOrNull(s.draw_easy), draw_moderate: numOrNull(s.draw_moderate), draw_difficult: numOrNull(s.draw_difficult), target_marks: numOrNull(s.target_marks) }))));
     if (E.delSets.length) { await db(sb.from('question_sets').delete().in('id', E.delSets)); E.delSets = []; }
     if (E.deleted.length) { await db(sb.from('questions').delete().in('id', E.deleted)); E.deleted = []; }
     const hasImg = h => /<img/i.test(h || '');
@@ -2261,7 +2232,7 @@ async function edSave(manual) {
       else if (q.type === 'fib') correct = q.correct.map(a => String(a).trim()).filter(Boolean);
       else correct = [];
       return {
-        row: { id: q.id, quiz_id: qid, set_id: q.set_id, parent_id: q.parent_id || null, position: i * 10, type: q.type, body: clean(q.body), options, difficulty: ['easy','moderate','difficult'].includes(q.difficulty) ? q.difficulty : 'moderate', match_mode: ['exact','smart','contains'].includes(q.match_mode) ? q.match_mode : 'smart', multi: q.type === 'mcq' && !!q.multi, multi_count: q.type === 'mcq' && q.multi ? correct.length : 1, marks: q.type === 'passage' ? 0 : Math.max(0, +q.marks || 0),
+        row: { id: q.id, quiz_id: qid, set_id: q.set_id, parent_id: q.parent_id || null, position: i * 10, type: q.type, difficulty: ['easy', 'moderate', 'difficult'].includes(q.difficulty) ? q.difficulty : 'moderate', match_mode: ['exact', 'smart', 'contains'].includes(q.match_mode) ? q.match_mode : 'smart', body: clean(q.body), options, multi: q.type === 'mcq' && !!q.multi, multi_count: q.type === 'mcq' && q.multi ? correct.length : 1, marks: q.type === 'passage' ? 0 : Math.max(0, +q.marks || 0),
           time_limit_sec: q.type === 'passage' || q.time_limit_sec == null ? null : clamp(parseInt(q.time_limit_sec, 10) || 1, 1, 3600),
           decay_start_sec: q.type === 'passage' ? 5 : clamp(parseFloat(q.decay_start_sec) || 0, 0, 3600),
           decay_per_sec: q.type === 'passage' ? 0.25 : clamp(parseFloat(q.decay_per_sec) || 0, 0, 100000) },
@@ -2275,7 +2246,7 @@ async function edSave(manual) {
     for (let i = 0; i < keys.length; i += 100) await db(sb.from('question_keys').upsert(keys.slice(i, i + 100)));
     const ans = E.qs.filter(q => q.type !== 'passage');
     const upd = await db(sb.from('quizzes').update({ question_count: ans.length, total_marks: ans.reduce((a, q) => a + (+q.marks || 0), 0) }).eq('id', qid).select().single());
-    E.quiz = Object.assign(E.quiz, { question_count: upd.question_count, total_marks: upd.total_marks }); delete DRAWN[qid];
+    E.quiz = Object.assign(E.quiz, { question_count: upd.question_count, total_marks: upd.total_marks });
     if (E.rev === rev0) { E.dirty = false; window.onbeforeunload = null; edPill('All changes saved', 'ok'); }
     else { E.dirty = true; edPill('Unsaved changes', 'warn'); clearTimeout(E.timer); E.timer = setTimeout(edSave, 800); }
     if (manual) toast('Saved', 'ok');
@@ -2296,7 +2267,6 @@ A. Venus
 B. Mercury
 C. Mars
 Answer: B
-Difficulty: easy
 Explanation: Mercury orbits closest.
 
 2. Water is H_2O and 3 x 10^8 m/s is the speed of light.
@@ -2309,15 +2279,15 @@ Answer: Abuja
 
 4. Explain photosynthesis.
 Marks: 10
-Difficulty: difficult
 
 Add [Section: Physics] on its own line to start a new set.
 Mark the correct option with * (like *B. Mercury) or with an Answer line.
 [Passage] text… then numbered questions after it.
 
-Per question: [Marks: 2] [Time: 30s] [Decay: 10s, 0.5] [Difficulty: moderate]
-Difficulty can also be written on its own line under any question: Difficulty: easy / moderate / difficult
+Per question: [Marks: 2] [Time: 30s] [Decay: 10s, 0.5] [Difficulty: hard]
 Per section: [Section: Physics | 2 marks | 30s | 5 min]   (5 min = time for that subject)
+Difficulty (easy, moderate or hard) works on a question or on its own line, and in a section: [Section: Physics | difficulty: hard]
+Fill-in marking: [Match: smart] [Match: contains] [Match: exact]
 Answer key at the end: Answers: 1.B 2.C
 Symbols: \\alpha \\beta \\pi \\theta \\Delta \\deg \\pm
 English sounds: \\ae \\schwa \\sh \\zh \\ng \\eth \\ipai \\ipau
@@ -2370,20 +2340,20 @@ ACT['bulk-parse'] = () => {
     else if (it.type === 'mcq') ans = `<select class="inp bk-a ${it.correct.length ? '' : 'miss'}" data-chg="bkans" data-i="${i}"><option value="">Answer?</option>${it.options.map((o, k) => `<option value="${o.id}" ${it.correct[0] === o.id ? 'selected' : ''}>${LETTERS[k]}</option>`).join('')}</select>`;
     else if (it.type === 'tf') ans = `<select class="inp bk-a ${it.correct.length ? '' : 'miss'}" data-chg="bkans" data-i="${i}"><option value="">Answer?</option><option value="T" ${it.correct[0] === 'T' ? 'selected' : ''}>True</option><option value="F" ${it.correct[0] === 'F' ? 'selected' : ''}>False</option></select>`;
     else if (it.type === 'fib') ans = `<span class="badge">${esc(it.correct.join('/').slice(0, 12))}</span>`; else ans = `<span class="badge">Essay</span>`;
-    return `<div class="bk-row"><div class="qn">${n}</div><div class="grow" style="min-width:0"><div class="trunc">${esc(snippet(it.body, 40))}</div><div class="xs mut">${TYPE_LBL[it.type]}${it.section ? ' · ' + esc(it.section) : ''}</div></div><select class="inp" data-chg="bkdiff" data-i="${i}" aria-label="Difficulty"><option value="easy" ${it.difficulty === 'easy' ? 'selected' : ''}>Easy</option><option value="moderate" ${(it.difficulty || 'moderate') === 'moderate' ? 'selected' : ''}>Moderate</option><option value="difficult" ${it.difficulty === 'difficult' ? 'selected' : ''}>Difficult</option></select>${ans}<label class="mk-in"><input type="number" inputmode="decimal" min="0" step="0.5" value="${it.marks}" data-inp="bkmarks" data-i="${i}" aria-label="Marks"><span>marks</span></label></div>`;
+    return `<div class="bk-row"><div class="qn">${n}</div><div class="grow" style="min-width:0"><div class="trunc">${esc(snippet(it.body, 40))}</div><div class="xs mut">${TYPE_LBL[it.type]}${it.section ? ' · ' + esc(it.section) : ''} · <span data-bkd="${i}">${DIFF_LBL[it.difficulty || 'moderate']}</span></div></div>${ans}<label class="mk-in"><input type="number" inputmode="decimal" min="0" step="0.5" value="${it.marks}" data-inp="bkmarks" data-i="${i}" aria-label="Marks"><span>marks</span></label></div>`;
   }).join('');
   $('#bk-prev').innerHTML = `<div class="card tight gap"><b>${real.length} question${real.length === 1 ? '' : 's'} found</b><div class="hint" style="margin-top:2px">Check the answers and set each question's marks here, or change them later on the cards.${noAns ? ` <span class="warnc">${noAns} still need an answer.</span>` : ''}</div>
-    <div class="row gap0"><input class="inp" id="bk-all" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Marks" style="max-width:90px"><input class="inp" id="bk-time" type="number" inputmode="decimal" min="1" step="1" placeholder="Seconds" style="max-width:90px"><select class="inp" id="bk-scope" style="max-width:150px"><option value="all">All questions</option><option value="t:mcq">MCQ only</option><option value="t:tf">True/False only</option><option value="t:fib">Fill-in only</option><option value="t:essay">Essay only</option>${[...new Set(real.map(i => i.section || ''))].filter(Boolean).map(sn => `<option value="s:${esc(sn)}">Section: ${esc(sn)}</option>`).join('')}</select><button class="btn sm" data-act="bk-all">Apply</button></div><div class="bk-list gap0">${rowsH}</div></div>`;
+    <div class="row gap0"><input class="inp" id="bk-all" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Marks" style="max-width:90px"><input class="inp" id="bk-time" type="number" inputmode="decimal" min="1" step="1" placeholder="Seconds" style="max-width:90px"><select class="inp" id="bk-scope" style="max-width:150px"><option value="all">All questions</option><option value="t:mcq">MCQ only</option><option value="t:tf">True/False only</option><option value="t:fib">Fill-in only</option><option value="t:essay">Essay only</option>${[...new Set(real.map(i => i.section || ''))].filter(Boolean).map(sn => `<option value="s:${esc(sn)}">Section: ${esc(sn)}</option>`).join('')}</select><select class="inp" id="bk-diff" style="max-width:118px"><option value="">Difficulty</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option></select><button class="btn sm" data-act="bk-all">Apply</button></div><div class="bk-list gap0">${rowsH}</div></div>`;
   const b = $('.btn.brass[data-act=bulk-parse]'); b.textContent = `Add ${real.length} question${real.length === 1 ? '' : 's'}`; b.dataset.act = 'bulk-add';
 };
 INP.bkmarks = el => { const it = BK.items[+el.dataset.i]; if (it) it.marks = Math.max(0, parseFloat(el.value) || 0); };
 CHG.bkans = el => { const it = BK.items[+el.dataset.i]; if (it) { it.correct = el.value ? [el.value] : []; el.classList.toggle('miss', !el.value); } };
-CHG.bkdiff = el => { const it = BK.items[+el.dataset.i]; if (it && ['easy','moderate','difficult'].includes(el.value)) it.difficulty = el.value; };
 ACT['bk-all'] = () => {
-  const mv = parseFloat($('#bk-all').value), tv = parseFloat($('#bk-time').value), sc = $('#bk-scope').value;
-  if (isNaN(mv) && isNaN(tv)) return toast('Type the marks or the seconds first', 'bad');
+  const mv = parseFloat($('#bk-all').value), tv = parseFloat($('#bk-time').value), sc = $('#bk-scope').value, df = ($('#bk-diff') || {}).value || '';
+  if (isNaN(mv) && isNaN(tv) && !df) return toast('Type the marks, the seconds, or pick a difficulty first', 'bad');
   const hit = it => it.type !== 'passage' && (sc === 'all' || sc === 't:' + it.type || sc === 's:' + (it.section || ''));
-  BK.items.forEach(it => { if (!hit(it)) return; if (!isNaN(mv) && mv >= 0) it.marks = mv; if (!isNaN(tv) && tv > 0) it.time_limit_sec = tv; });
+  BK.items.forEach(it => { if (!hit(it)) return; if (!isNaN(mv) && mv >= 0) it.marks = mv; if (!isNaN(tv) && tv > 0) it.time_limit_sec = tv; if (df) it.difficulty = df; });
+  if (df) $$('[data-bkd]').forEach(e => { const it = BK.items[+e.dataset.bkd]; if (it && hit(it)) e.textContent = DIFF_LBL[df]; });
   $$('[data-inp=bkmarks]').forEach(i => { const it = BK.items[+i.dataset.i]; if (it && hit(it)) i.value = it.marks; });
   toast('Applied', 'ok');
 };
@@ -2399,7 +2369,7 @@ ACT['bulk-add'] = () => {
   };
   BK.items.forEach(it => {
     const set_id = setFor(it.section, it.set_min); lastSet = set_id;
-    const q = { id: uid(), set_id, parent_id: null, type: it.type, body: it.body, options: it.options, multi: it.multi, marks: it.marks, correct: it.correct, explanation: it.explanation, difficulty: it.difficulty || 'moderate', time_limit_sec: it.time_limit_sec ?? null, decay_start_sec: it.decay_start_sec ?? 5, decay_per_sec: it.decay_per_sec ?? 0.25, _open: false };
+    const q = { id: uid(), set_id, parent_id: null, type: it.type, body: it.body, options: it.options, multi: it.multi, marks: it.marks, correct: it.correct, explanation: it.explanation, difficulty: it.difficulty || 'moderate', match_mode: it.match_mode || 'smart', time_limit_sec: it.time_limit_sec ?? null, decay_start_sec: it.decay_start_sec ?? 5, decay_per_sec: it.decay_per_sec ?? 0.25, _open: false };
     if (it.type === 'passage') { pmap[it._pid] = q.id; q.marks = 0; }
     if (it._p && pmap[it._p]) q.parent_id = pmap[it._p];
     E.qs.push(q);
@@ -2425,16 +2395,13 @@ const GUIDE = [
  { h: 'Time for each subject', l: ['By default a quiz has one timer for everything (the Duration). You can also give each subject its own time.', '- In the Questions tab, open a subject and fill in "Time for this subject (minutes)". Example: English 4, Physics 5, Maths 6, Government 3.', '- When a person takes one subject only (with a subject access code, or in a Group challenge), their timer is that subject time.', '- When a person takes all subjects in one sitting, the timer is the total of the subject times, as long as every subject has a time. If any subject has no time, the quiz Duration is used instead.', '- The total timer runs for the whole sitting. It does not lock a subject when that subject time is over.', '- In Bulk import you can set it in the text: `[Section: Physics Set 1 | 5 min]`. You can combine it with marks and seconds, for example `[Section: Physics | 2 marks | 30s | 5 min]`.'] },
  { h: 'Essays: photos and voice answers', l: ['When a quiz has essay questions and the owner allows it, you can answer in more than one way.', '- Type your answer as usual.', '- Add photo: take a picture of your handwritten answer or choose one from your gallery. You can add up to 3 photos for one question.', '- Record voice: record up to 2 minutes. If you tick "Turn my voice note into text while I record", the words are also written down for the marker.', '- Speak to type: talk and watch your words appear in the answer box. This needs a phone browser that supports speech-to-text (Chrome on Android works best) and an internet connection.', '- On quizzes with anti-cheat, choosing a photo does not count as leaving the screen. Voice answers are switched off if the quiz also listens for voices.', '- Owner: switch the feature on or off with "Allow photo and voice answers on essays" in the quiz settings.', '- When you mark an essay in Review answers, you can see the photos, play the voice note, and tap "Transcribe voice to text". The first time it downloads a small speech model (about 40 MB).', '- As soon as you save the marks, the photo and voice files are deleted from storage automatically. Typed text and the voice transcript are kept.', '- Who viewed: owners can see everyone who opened their quiz page, with first and last seen times and whether they started the quiz.'] },
  { h: 'WAEC exam mode', l: ['Use this to build a WAEC-style exam with several subjects. Switch on "WAEC exam mode" in the quiz settings.', '- Each question set is one subject (for example Mathematics, English, Physics). A candidate can take up to 9 subjects in one quiz.', '- In every subject, objective questions (multiple choice, true/false, fill-in) come first, then the essay questions. Then the next subject starts.', '- In the Questions tab, open a subject and set "WAEC mode: objective marks (out of 100)". Example: 40 means objective carries 40 marks and essay carries 60. Leave it empty for 40.', '- No essay questions in a subject: objective carries all 100. No objective questions: essay carries all 100.', '- A candidate may leave the essay questions unanswered and still finish the objective ones.', '- Each subject is scored separately out of 100. Subjects are never added together, and there is no overall total or pass mark on the result.', '- Results for every subject appear together when the candidate submits (or when you release results). Essay marks you enter later update the subject score.', '- Grades: A1 75 and above, B2 70-74, B3 65-69, C4 60-64, C5 55-59, C6 50-54, D7 45-49, E8 40-44, F9 below 40.', '- The candidate can download a result slip (PDF) showing their name, each subject score and grade.'] },
- { h: 'Bulk import: the basic format', l: ['Paste questions, or upload a .txt, .docx or .pdf file. Tap Read questions, fix anything, then add them.', '`1. Which planet is closest to the sun?', '`A. Venus', '`B. Mercury', '`C. Mars', '`Answer: B', '`Explanation: Mercury orbits closest.', '`', '`2. Name the capital of Nigeria.', '`Answer: Abuja', '`', '`3. Explain photosynthesis.', '`Marks: 10', '`Difficulty: difficult', '- Put a blank line between questions.', '- No Answer line and no options means an essay question. An answer with no options means fill-in.', '- Two options True and False make a true/false question.'] },
- { h: 'Bulk import: what it understands', l: ['- Numbers: 1.  1)  (1)  Q1)  Question 1:  No. 1, or no numbers at all with blank lines between questions.', '- Options: A.  A)  (A)  a.  and all options on one line (A. bat B. beat C. boot).', '- Correct answer: Answer:  Ans:  Correct option:  Right answer:  or the option text. Several letters (A, C) make a multi-answer question.', '- Difficulty: add `Difficulty: easy`, `Difficulty: moderate`, or `Difficulty: difficult` under each question. You can also use `[Difficulty: difficult]` inline. It works for objective, essay, fill-in and true/false questions.', '- Mark the correct option with a star: *B. Mercury, or put a tick after it.', '- Answer key at the end: write Answers: on its own line, then 1. B  2. C ...', '- Explanation:  Solution:  Reason:  Working:', '- Passage: write [Passage] then the text, then the numbered questions. Close with [End passage].'] },
- { h: 'Bulk import: marks, time and sections', l: ['`[Section: Physics | 2 marks | 30s]   (new section, marks and time for all its questions)', '`Each question: 2 marks', '`1. What is speed? [Marks: 3] [Time: 20s] [Decay: 5s, 0.5]', '`Marks: 4        (on its own line under a question)', '- Decay: first number is the second deduction starts, second number is marks lost per second.', '- After reading, use the fill tool to set marks and/or seconds for all questions, MCQ only, True/False only, Fill-in only, Essay only, or one section.', '- Times only work if the per-question timer is switched on in the quiz settings.'] },
+ { h: 'Bulk import: the basic format', l: ['Paste questions, or upload a .txt, .docx or .pdf file. Tap Read questions, fix anything, then add them.', '`1. Which planet is closest to the sun?', '`A. Venus', '`B. Mercury', '`C. Mars', '`Answer: B', '`Explanation: Mercury orbits closest.', '`', '`2. Name the capital of Nigeria.', '`Answer: Abuja', '`', '`3. Explain photosynthesis.', '`Marks: 10', '- Put a blank line between questions.', '- No Answer line and no options means an essay question. An answer with no options means fill-in.', '- Two options True and False make a true/false question.'] },
+ { h: 'Bulk import: what it understands', l: ['- Numbers: 1.  1)  (1)  Q1)  Question 1:  No. 1, or no numbers at all with blank lines between questions.', '- Options: A.  A)  (A)  a.  and all options on one line (A. bat B. beat C. boot).', '- Correct answer: Answer:  Ans:  Correct option:  Right answer:  or the option text. Several letters (A, C) make a multi-answer question.', '- Mark the correct option with a star: *B. Mercury, or put a tick after it.', '- Answer key at the end: write Answers: on its own line, then 1. B  2. C ...', '- Explanation:  Solution:  Reason:  Working:', '- Passage: write [Passage] then the text, then the numbered questions. Close with [End passage].'] },
+ { h: 'Bulk import: marks, time and sections', l: ['`[Section: Physics | 2 marks | 30s]   (new section, marks and time for all its questions)', '`Each question: 2 marks', '`1. What is speed? [Marks: 3] [Time: 20s] [Decay: 5s, 0.5]', '`Marks: 4        (on its own line under a question)', '`Difficulty: hard   (easy, moderate or hard; on a question, on its own line, or in a section)', '`[Match: smart]    (fill-in marking: smart, contains or exact)', '- Decay: first number is the second deduction starts, second number is marks lost per second.', '- After reading, use the fill tool to set marks and/or seconds for all questions, MCQ only, True/False only, Fill-in only, Essay only, or one section.', '- Times only work if the per-question timer is switched on in the quiz settings.'] },
  { h: 'Symbols, English sounds and bold', l: ['Keep "Convert" switched on in Bulk import, then type:', '`x^2 gives x squared     H_2O gives H with a small 2     [1/2] gives a fraction', '`**word** gives bold     //word// gives italic', '- Greek: \\alpha \\beta \\gamma \\delta \\epsilon \\theta \\lambda \\mu \\pi \\rho \\sigma \\phi \\omega \\tau, capitals \\Delta \\Sigma \\Omega \\Theta \\Phi \\Pi', '- Maths: \\deg \\pm \\times \\div \\neq \\leq \\geq \\approx \\infty \\sqrt \\rarr \\larr \\eq', '- English sounds: \\ae \\schwa \\sh \\zh \\ng \\eth \\ipai \\ipau \\ipao \\ipaa \\ipae \\wedge \\len \\stress \\tsh \\dzh', '  Example: write /\\ae/ to show the sound in cat, and \\schwa for the first sound in about.'] },
 { h: 'Chemistry equations', l: ['Wrap the equation in \\ce{ } in Bulk import (Convert must be on). Numbers after letters become subscripts, charges become superscripts, and arrows are drawn for you.', '`\\ce{H2SO4 + 2NaOH -> Na2SO4 + 2H2O(l)}', '`\\ce{N2(g) + 3H2(g) <=> 2NH3(g)}', '`\\ce{H+ + OH- -> H2O}', '`\\ce{Cu^2+ + 2e- -> Cu}', '`\\ce{SO4^2- + Ba^2+ -> BaSO4 v}', '`\\ce{CuSO4.5H2O ->[\\Delta] CuSO4 + 5H2O}', '`\\ce{CaCO3 ->[heat][800\\degC] CaO + CO2 ^}', '`\\ce{[Fe(CN)6]^3-  [Cu(NH3)4]^2+}', '- Arrows: -> gives a forward arrow, <=> gives the reversible sign, <- gives a backward arrow. Text in [ ] after an arrow goes above it, and a second [ ] goes below it.', '- Charges: H+ and OH- work directly. For bigger charges write ^ first: Cu^2+, SO4^2-, Fe^3+. Common ones like Cu2+, SO42- and PO43- are also understood.', '- States: write (l), (g), (s) or (aq) after the formula, with or without a space.', '- Leading numbers are coefficients and stay normal size: 2NaOH, 3H2, 1/2O2.', '- Hydrates use a dot: CuSO4.5H2O. Electrons: e-. Precipitate: v. Gas given off: ^ on its own. Heat: \\Delta.', '- Complex ions work in square brackets, for example [Fe(CN)6]^3-.', '- Only text inside \\ce{ } is changed, so ordinary words like CO or NO in a sentence are left alone.'] },
- { h: 'Difficulty levels and random question draw', l: ['- Set every question to Easy, Moderate or Difficult in the question editor. Questions default to Moderate unless you change them.', '- Bulk import accepts a difficulty line such as `Difficulty: Easy`, `Difficulty: Moderate` or `Difficulty: Difficult` inside a question. You can also add `[Difficulty: Hard]` or `[Difficulty: Difficult]` to a question line; Hard is treated as Difficult. Questions without a difficulty are Moderate.', '- In each question set, configure how many questions each candidate receives. Leave the draw count blank to use every question in that set.', '- You can set separate Easy, Moderate and Difficult quotas. For example, 2 Easy + 5 Moderate + 3 Difficult gives each candidate 10 questions from that set.', '- The creator sees the available question counts by difficulty. Candidates do not see difficulty labels or quota settings.', '- A new attempt gets a random selection. Resuming an attempt keeps its original selection. If a quota cannot be met because too few questions exist in that difficulty, check the available counts and adjust the quota.'] },
- { h: 'Scaled marks and rounding', l: ['- A question set can have a target mark independent of the raw marks in its selected questions. For example, if the selected questions total 46 raw marks and the candidate earns 43, a target of 50 scales the result to 43/46 × 50 = 46.74/50.', '- Leave Target marks blank to use the selected questions’ actual total marks.', '- Choose Round once at the end, Keep 2 decimal places, or Round each set before adding. Percentage and ranking use the exact unrounded total.', '- Negative marking can produce a negative score. Scaling does not turn a negative score into a positive one.'] },
- { h: 'Fill-in answers and manual marking', l: ['- Fill-in questions support Exact, Smart and Phrase-in-answer matching. Smart matching handles common formatting differences and small spelling variations; it is not a human-level semantic grader.', '- Add accepted alternative answers when a synonym or a different phrase should also earn the mark. Do not rely on Smart matching to recognise every equivalent expression.', '- In the creator’s answer review, enter a custom mark for a response when needed. Partial marks and negative marks are allowed where appropriate.', '- A manual mark is saved as an override, so later automatic recalculation should preserve the creator’s decision. Essay responses can also be reviewed by the creator.'] },
- { h: 'Result verification codes and global ranking', l: ['- Each attempt receives a numeric result-check code. Candidates can copy it after submitting and share it with someone who wants to verify the result.', '- Use Check a result and enter the code to view the public result when the creator’s result settings make it visible. The lookup does not reveal the candidate’s private account details.', '- The global leaderboard includes registered users, not guests. Its average-score view uses released quiz results and requires at least two qualifying quizzes.'] },
- { h: 'WhatsApp channel reminder', l: ['- The creator can switch on Require following the channel before starting. It is optional and off by default; when it is off, candidates start normally.', '- When enabled, candidates are asked to open the QuizBuilt WhatsApp channel before continuing. The app can detect that the channel link was opened, but WhatsApp does not provide QuizBuilt with a reliable follow-status check. The prompt is therefore a confirmation step, not proof of subscription.', '- The reminder is shown for up to the first three different quizzes per person/device. Quiz owners and admins do not see the gate for their own quiz.'] },
+ { h: 'Random questions, difficulty and scaled scores', l: ['Use this so every person gets a different set of questions. It stops cramming and sharing answers, and a retake gets a fresh draw.', '- Give each question a difficulty: Easy, Moderate or Difficult. Students never see it. Bulk import understands Difficulty too.', '- In the Questions tab, open a set and fill in Random draw and score scaling.', '- Questions each person gets: for example 10 out of 20. Leave it empty to give everyone every question.', '- Mix by difficulty: for example 4 easy, 5 moderate, 3 difficult. The app draws that mix at random for each attempt.', '- This set is worth: type the marks you want the set to count for, for example 50. A score is marks earned divided by the marks of the questions that person got, times 50.', '- Example: the questions someone got add up to 46 marks and they scored 43. Their score is 43 / 46 x 50 = 46.7, shown as 47 when rounding to a whole number.', '- In Details, Score display and prompts, choose to round once at the end, keep two decimals, or round each subject. Negative marking is applied before scaling.'] },
+ { h: 'Fixing marking and result codes', l: ['- Fill-in questions: Smart marking forgives capitals, punctuation and small typos. Choose Smart with longer answers, or Strict, on each question.', '- Open Review on any attempt as the quiz owner. Under each question you can set any mark, or tap Mark correct.', '- On a fill-in question, Accept this answer for everyone adds the answer and corrects every person who wrote it.', '- Every attempt gets a result code of 10 digits. Anyone can check that result at Check a result on the home page, on any phone, without signing in.', '- After a result is shown you also see your rank in the quiz and your overall rank across quizzes.'] },
  { h: 'Tips', l: ['- Check the answers shown after Read questions. Anything marked "Answer?" still needs one.', '- Preview the quiz before publishing, especially timed ones.', '- Use sign-in (not guest) for quizzes that decide rankings or prizes.', '- Keep quick drills short, for example 5 questions in 30 seconds.'] },
  { a: 'admin', h: 'Admin tools', l: ['- Users: rename, change role, suspend or restore accounts. Suspended users can browse but cannot take or create quizzes.', '- Quizzes: feature on Home, unpublish, or delete any quiz. Attempts and payments are listed under their own tabs.', '- Paystack settings (payment keys) are saved by admins.'] }
 ];
@@ -2472,6 +2439,12 @@ function edValidate() {
     if (x.type === 'fib' && !x.correct.some(a => String(a).trim())) p.push(`${lab} needs at least one accepted answer.`);
   });
   E.sets.forEach(s => { if (!E.qs.some(x => x.set_id === s.id && x.type !== 'passage')) p.push(`The set "${s.name}" has no questions. Add some or delete it.`); });
+  E.sets.forEach(s => {
+    const pool = edPool(s.id), qv = [s.draw_easy, s.draw_moderate, s.draw_difficult], any = qv.some(v => v != null && v !== ''), sum = qv.reduce((a, v) => a + (+v || 0), 0);
+    if (any && sum > pool.all) p.push(`"${s.name}": the difficulty mix asks for ${sum} questions but the set only has ${pool.all}.`);
+    else if (any && s.draw_count && +s.draw_count !== sum) p.push(`"${s.name}": the difficulty mix adds up to ${sum} but "questions each person gets" says ${s.draw_count}.`);
+    else if (!any && s.draw_count && +s.draw_count > pool.all) p.push(`"${s.name}": each person should get ${s.draw_count} questions but the set only has ${pool.all}.`);
+  });
   return p;
 }
 function edRenderPublish() {
@@ -2540,8 +2513,6 @@ async function vQuiz([key], query, tok) {
   const [sets, atts, likes] = await Promise.all(jobs.map(p => p.catch(() => [])));
   if (stale(tok)) return;
   Q.sets = sets || []; Q.attempts = atts || []; Q.liked = !!(likes && likes.length);
-  delete DRAWN[quiz.id]; await fetchDrawn([quiz.id]); if (stale(tok)) return;
-  Q.drawn = DRAWN[quiz.id] != null ? DRAWN[quiz.id] : null;
   Q.pick = await qb2PickLoad(quiz); if (stale(tok)) return;
   drawQuiz();
 }
@@ -2564,7 +2535,7 @@ function drawQuiz() {
   const badges = [q.status === 'draft' ? '<span class="badge warn">Draft</span>' : '', q.is_challenge ? `<span class="badge gold">${ic('zap', 12)} Challenge</span>` : '',
     q.visibility === 'private' ? `<span class="badge">${ic('lock', 12)} Private</span>` : `<span class="badge">${ic('globe', 12)} Public</span>`, `<span class="badge">${esc(catName(q.category))}</span>`].join(' ');
   const facts = [
-    [`${(Q.drawn != null ? Q.drawn : q.question_count) || 0}`, 'Questions'], [q.duration_sec ? `${q.duration_sec}s` : `${q.duration_min} min`, 'Time'], [`${q.pass_mark}%`, 'Pass mark']
+    [`${q.question_count || 0}`, 'Questions'], [q.duration_sec ? `${q.duration_sec}s` : `${q.duration_min} min`, 'Time'], [`${q.pass_mark}%`, 'Pass mark']
   ].map(x => `<div class="stat"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
   const feats = [
     q.anticheat ? `<span class="badge bad">${ic('shield', 12)} Anti-cheat on</span>` : '', q.calculator !== 'none' ? `<span class="badge">${ic('calc', 12)} ${q.calculator} calculator</span>` : '',
@@ -2854,14 +2825,14 @@ function waGateNeeded(q) {
 }
 function waGate(q, go) {
   if (!waGateNeeded(q)) { go(); return; }
-  openSheet(`<div class="center"><div style="font-size:44px;line-height:1.2">📢</div><h3 class="h2">Open the QuizBuilt WhatsApp channel</h3>
-    <p class="mut sm">Get QuizBuilt updates, new quizzes and announcements. Open the channel, then return here to continue. QuizBuilt cannot automatically verify whether you followed it.</p>
-    <a class="btn wa block gap" id="wa-follow" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ic('users', 18)} Open WhatsApp channel</a>
+  openSheet(`<div class="center"><div style="font-size:44px;line-height:1.2">📢</div><h3 class="h2">Follow our WhatsApp channel to continue</h3>
+    <p class="mut sm">Get new quizzes, giveaways and results first. Tap the button, follow the channel, then come back here to start your quiz.</p>
+    <a class="btn wa block gap" id="wa-follow" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ic('users', 18)} Follow the channel</a>
     <button class="btn brass block gap0" id="wa-go" disabled style="opacity:.5">Continue to quiz</button>
-    <div class="hint" id="wa-hint">After opening the channel, return here and tap Continue.</div>
+    <div class="hint" id="wa-hint">Tap "Follow the channel" first to unlock the quiz.</div>
     <button class="btn ghost block gap0" data-act="close">Not now</button></div>`);
   let clicked = false;
-  $('#wa-follow').addEventListener('click', () => { clicked = true; const b = $('#wa-go'); b.disabled = false; b.style.opacity = '1'; $('#wa-hint').textContent = 'Channel link opened. You can continue now; following is not automatically verified.'; });
+  $('#wa-follow').addEventListener('click', () => { clicked = true; const b = $('#wa-go'); b.disabled = false; b.style.opacity = '1'; $('#wa-hint').textContent = 'Thanks! You can continue now.'; });
   $('#wa-go').addEventListener('click', () => {
     if (!clicked) return;
     const seen = waGateRead(); if (!seen.includes(q.id)) { seen.push(q.id); try { localStorage.setItem(waGateKey(), JSON.stringify(seen)); } catch (e) {} }
@@ -2871,7 +2842,6 @@ function waGate(q, go) {
 function preStart(q) { waGate(q, () => preStartInner(q)); }
 function preStartInner(q) {
   const rules = [(q.duration_sec ? `You have <b>${q.duration_sec} seconds</b> once you start. Faster finishes rank higher.` : `You have <b>${q.duration_min} minute${q.duration_min === 1 ? '' : 's'}</b> once you start.`), `Pass mark is <b>${q.pass_mark}%</b>.`];
-  if (Q.drawn != null && Q.drawn < (q.question_count || 0)) rules.unshift(`You will answer <b>${Q.drawn} question${Q.drawn === 1 ? '' : 's'}</b>, picked at random from the quiz's question bank.`);
   if (q.anticheat) rules.push(`<b class="bad">Anti-cheat is ON.</b> Leaving this screen, switching apps, or the screen turning off gives a ${AC.GRACE_SEC}-second warning and then submits your quiz. ${AC.MAX_STRIKES} warnings submit it at once. Do not touch anything else while you take it.`);
   if (q.anticheat_voice) rules.push('Your <b>microphone</b> will be used to detect talking. Stay quiet during the quiz.');
   if (q.is_paid) rules.push(`This is a <b>paid quiz</b> — ${esc(q.price_currency || 'NGN')} ${num(q.price_amount || 0)} to start.`);
@@ -2884,13 +2854,12 @@ function preStartInner(q) {
     ${q.access_code_required ? `<label class="lbl" for="ps-code">Access code</label><input class="inp" id="ps-code" autocomplete="off" autocapitalize="characters" placeholder="e.g. 3F9A-72C1" style="text-transform:uppercase"><div class="hint">Your organiser gave you this code. Already joined? Just tap Start.</div>` : ''}
     ${q.team_challenge ? `<label class="lbl" for="ps-team">Your team</label><select class="inp" id="ps-team"><option value="">${q.access_code_required ? 'The team on my code' : 'Choose a team'}</option>${(q.team_names || []).map(tn => `<option value="${esc(tn)}">${esc(tn)}</option>`).join('')}</select><div class="hint">You cannot change your team after you start.</div>` : ''}` : '';
   openSheet(`<h3 class="h2">${esc(q.title)}</h3>
-    ${q.instructions ? `<div class="card tight gap0" style="line-height:1.6">${nl2br(q.instructions)}</div><label class="row gap0" style="align-items:flex-start;padding:10px 2px;font-size:13px"><input id="ps-read" type="checkbox" style="width:18px;height:18px;accent-color:var(--brass);flex:none;margin-top:2px"><span>I have read and understood the instructions.</span></label>` : ''}
+    ${q.instructions ? `<div class="card tight gap0" style="line-height:1.6">${nl2br(q.instructions)}</div>` : ''}
     <ul class="sm gap0" style="padding-left:18px;line-height:1.7">${rules.map(r => `<li>${r}</li>`).join('')}</ul>
     ${q.anticheat && q.anticheat_voice ? `<div class="card tight gap0"><button class="btn sm" data-act="mic-test">${ic('mic', 14)} Test my microphone</button><div id="mic-test-out" class="hint" style="margin-top:8px">Tap to check your microphone works before you start.</div></div>` : ''}
     ${intake.length ? `<div class="b gap">Before you start</div>${intake.map(intakeField).join('')}` : ''}
-    ${gateHtml}<div class="err" id="ps-err"></div>
-    <div class="row gap"><button class="btn grow ghost" data-act="close">Cancel</button><button class="btn grow brass" id="ps-go" data-act="q-go" ${q.instructions ? 'disabled style="opacity:.45"' : ''}>${ic('play', 18)} Start exam</button></div>`);
-  const ack=$('#ps-read'), go=$('#ps-go'); if(ack&&go) ack.addEventListener('change',()=>{go.disabled=!ack.checked;go.style.opacity=ack.checked?'1':'.45';});
+    ${gateHtml}<label class="ps-ack"><input type="checkbox" id="ps-ack" data-chg="psack"><span>I have finished reading the instructions for this quiz and I understand them.</span></label><div class="err" id="ps-err"></div>
+    <div class="row gap"><button class="btn grow ghost" data-act="close">Cancel</button><button class="btn grow brass" id="ps-go" data-act="q-go" disabled style="opacity:.5">${ic('play', 18)} Start exam</button></div>`);
 }
 ACT['mic-test'] = async btn => {
   const out = $('#mic-test-out'); busy(btn, true); out.className = 'hint'; out.textContent = 'Listening for 3 seconds — say something out loud…';
@@ -2916,7 +2885,7 @@ ACT['mic-test'] = async btn => {
 };
 ACT['q-go'] = async btn => {
   const q = Q.quiz, intake = {};
-  if (q.instructions && !($('#ps-read') && $('#ps-read').checked)) { $('#ps-err').textContent = 'Please confirm that you have read and understood the instructions.'; return; }
+  const ack = $('#ps-ack'); if (ack && !ack.checked) { $('#ps-err').textContent = 'Please tick the box to confirm you have finished reading the instructions.'; return; }
   for (const f of (q.intake_form || [])) {
     const v = ($('#in-' + f.id).value || '').trim();
     if (f.required && !v) { $('#ps-err').textContent = `Please answer: ${f.label}`; return; }
@@ -2931,6 +2900,7 @@ ACT['q-go'] = async btn => {
     if (q.anticheat) { const de = document.documentElement; try { (de.requestFullscreen || de.webkitRequestFullscreen || (() => { })).call(de); } catch (e) { } }
     const res = await rpc('start_attempt', { p_quiz_id: q.id, p_guest_name: S.me && S.me.anon ? (Q.guestName || 'Anonymous') : null, p_intake: intake, p_guest_device_id: S.me && S.me.anon ? deviceId() : null });
     LIVE.add(res.attempt.id);
+    if (res.attempt.result_code && !res.resumed) toast('Your result code: ' + res.attempt.result_code, 'ok');
     closeSheet(); nav('/take/' + res.attempt.id);
   } catch (e) { busy(btn, false); $('#ps-err').textContent = cleanErr(e); }
 };
@@ -2967,8 +2937,8 @@ async function duplicateQuiz(src) {
   const [sets, qs, keys] = await Promise.all([
     db(sb.from('question_sets').select('*').eq('quiz_id', id).order('position')), db(sb.from('questions').select('*').eq('quiz_id', id).order('position')), db(sb.from('question_keys').select('*').eq('quiz_id', id))]);
   const sm = {}, qm = {}; sets.forEach(s => sm[s.id] = uid()); qs.forEach(x => qm[x.id] = uid());
-  if (sets.length) await db(sb.from('question_sets').insert(sets.map(s => ({ id: sm[s.id], quiz_id: copy.id, name: s.name, position: s.position }))));
-  const mk = x => ({ id: qm[x.id], quiz_id: copy.id, set_id: x.set_id ? sm[x.set_id] : null, parent_id: x.parent_id ? qm[x.parent_id] : null, position: x.position, type: x.type, body: x.body, options: x.options, multi: x.multi, multi_count: x.multi_count || 1, marks: x.marks });
+  if (sets.length) await db(sb.from('question_sets').insert(sets.map(s => ({ id: sm[s.id], quiz_id: copy.id, name: s.name, position: s.position, obj_marks: s.obj_marks ?? null, time_limit_min: s.time_limit_min ?? null, draw_count: s.draw_count ?? null, draw_easy: s.draw_easy ?? null, draw_moderate: s.draw_moderate ?? null, draw_difficult: s.draw_difficult ?? null, target_marks: s.target_marks ?? null }))));
+  const mk = x => ({ id: qm[x.id], quiz_id: copy.id, set_id: x.set_id ? sm[x.set_id] : null, parent_id: x.parent_id ? qm[x.parent_id] : null, position: x.position, type: x.type, body: x.body, options: x.options, multi: x.multi, multi_count: x.multi_count || 1, marks: x.marks, difficulty: x.difficulty || 'moderate', match_mode: x.match_mode || 'smart' });
   const par = qs.filter(x => !x.parent_id).map(mk), kid = qs.filter(x => x.parent_id).map(mk);
   for (let i = 0; i < par.length; i += 100) await db(sb.from('questions').insert(par.slice(i, i + 100)));
   for (let i = 0; i < kid.length; i += 100) await db(sb.from('questions').insert(kid.slice(i, i + 100)));
@@ -3864,25 +3834,26 @@ function resultScreen(d) {
   const auto = att.status === 'auto_submitted' ? `<div class="card gap" style="border-color:var(--bad)"><b class="bad">${ic('shield', 16)} Submitted by anti-cheat</b><div class="sm mut">${esc((att.submit_reason || '').replace(/^anticheat:/, ''))}</div></div>` : (att.submit_reason === 'time_up' ? `<div class="card gap"><b class="warnc">${ic('clock', 16)} Time ran out</b><div class="sm mut">Your quiz was submitted automatically.</div></div>` : '');
   if (!s.visible || !r) {
     const why = !q.show_results ? 'The quiz creator has chosen not to show results.' : q.release_mode === 'scheduled' && q.release_at ? `Results will be released on ${fmtDT(q.release_at)}.` : 'The quiz creator will release the results later.';
-    setView(`<div class="wrap narrow"><div class="empty gap">${ic('check', 38)}<h2 class="h2" style="color:var(--tx)">Quiz submitted</h2><p class="gap0">${why}</p></div>${att.result_code?`<div class="card gap"><div class="xs mut">YOUR RESULT CHECK CODE</div><div class="row between"><div class="h2" style="letter-spacing:.08em">${esc(att.result_code)}</div><button class="btn sm" data-act="copy" data-v="${esc(att.result_code)}">${ic('copy',14)} Copy</button></div><div class="hint">Keep this code. It can be used to check your result once the creator makes it visible.</div></div>`:''}${auto}<div class="row gap"><a class="btn brass grow" href="#/quiz/${esc(q.share_code)}">Back to quiz</a></div></div>`);
+    setView(`<div class="wrap narrow"><div class="empty gap">${ic('check', 38)}<h2 class="h2" style="color:var(--tx)">Quiz submitted</h2><p class="gap0">${why}</p></div>${auto}<div class="row gap"><a class="btn brass grow" href="#/quiz/${esc(q.share_code)}">Back to quiz</a></div></div>`);
     return;
   }
   if (q.waec_mode && !d.preview) { RES.d = d; waecResult(d); return; }
   const pct = +r.percentage, main = q.show_percentage ? pct2(pct) + '%' : num(r.score), sub = q.show_percentage ? `${num(r.score)} / ${num(r.total)}` : `out of ${num(r.total)}`;
   const quote = pickQuote(q, pct), subs = r.subject_scores || [];
   const canRev = q.show_answers || mgr || d.preview;
+  const cnt = r.question_count != null && +r.question_count > 0, rk = s.rank, code = att.result_code;
   setView(`<div class="wrap narrow">
     <div class="row"><button class="iconbtn" data-act="${d.preview ? 'pv-back' : 'back'}" aria-label="Back">${ic('back', 18)}</button><div class="grow"><div class="b trunc">${esc(q.title)}</div>${other ? `<div class="xs mut">Result for @${esc(att.display_name)}</div>` : ''}</div></div>
-    <div class="seal gap"><div><b>${esc(main)}</b><span>${esc(sub)}</span></div></div>
+    <div class="seal gap"><div><b id="seal-n" data-final="${esc(main)}">${esc(main)}</b><span>${esc(sub)}</span></div></div>
     <div class="center"><span class="badge ${r.passed ? 'ok' : 'bad'}" style="font-size:13.5px;padding:5px 14px">${r.passed ? 'Passed' : 'Not passed'} · pass mark ${q.pass_mark}%</span></div>
     ${quote ? `<div class="quote">${esc(quote)}</div>` : ''}
-    ${!d.preview && att.result_code ? `<div class="card gap"><div class="row between"><div><div class="xs mut">RESULT CHECK CODE</div><div class="h2" style="letter-spacing:.08em">${esc(att.result_code)}</div></div><button class="btn sm" data-act="copy" data-v="${esc(att.result_code)}">${ic('copy',14)} Copy</button></div><div class="hint">Share this code so someone can verify this attempt on another phone.</div></div>` : ''}
-    ${s.rank ? `<div class="card gap"><div class="row between"><div><div class="xs mut">QUIZ LEADERBOARD POSITION</div><div class="h2">#${num(s.rank.position)} <span class="sm mut">of ${num(s.rank.participants)}</span></div></div><span class="badge gold">${ic('trophy',14)} Ranked</span></div></div>` : ''}
-    ${s.global_rank ? `<a class="card gap" href="#/global-leaderboard" style="display:block"><div class="row between"><div><div class="xs mut">YOUR GLOBAL RANK</div><div class="h2">#${num(s.global_rank.rank)} <span class="sm mut">of ${num(s.global_rank.total)}</span></div><div class="sm mut">${num(s.global_rank.avg_pct,1)}% average across ${num(s.global_rank.quizzes)} eligible quizzes</div></div><span class="badge gold">${ic('trophy',14)}</span></div></a>` : ''}
     ${auto}
     ${r.pending_review ? `<div class="card gap" style="border-color:var(--warn)"><b class="warnc">Essay answers waiting</b><div class="sm mut">Your essay marks will be added when the quiz creator marks them.</div></div>` : ''}
     <div class="stats gap"><div class="stat"><b>${r.time_taken_sec != null ? fmtDur(r.time_taken_sec) : '-'}</b><span>Time used</span></div><div class="stat"><b>${num(r.score)}</b><span>Marks</span></div><div class="stat"><b>${num(r.total)}</b><span>Total</span></div></div>
-    <div class="stats gap0"><div class="stat"><b>${num(r.correct_count)}</b><span>Correct</span></div><div class="stat"><b>${num(r.wrong_count)}</b><span>Wrong</span></div><div class="stat"><b>${num(r.skipped_count)}</b><span>Skipped</span></div></div>
+    ${cnt ? `<div class="stats cnt gap0" style="margin-top:10px"><div class="stat"><b>${+r.correct_count}</b><span>Correct</span></div><div class="stat"><b>${+r.wrong_count}</b><span>Failed</span></div><div class="stat"><b>${+r.skipped_count}</b><span>Skipped</span></div></div>` : ''}
+    ${rk ? `<div class="rk-card"><div class="rk-n">#${rk.position}</div><div class="grow"><b>Your rank in this quiz</b><div class="xs mut">out of ${rk.participants} participant${rk.participants === 1 ? '' : 's'} · top ${rk.top_percent}%</div></div></div>` : ''}
+    ${d.preview ? '' : '<div id="gr-card"></div>'}
+    ${code && !d.preview ? `<div class="code-card"><div class="grow"><div class="xs mut">Result code</div><b class="code-v">${esc(String(code).replace(/(\d{4})(?=\d)/g, '$1 '))}</b></div><button class="btn sm" data-act="copy" data-v="${esc(code)}">${ic('copy', 14)} Copy</button></div><div class="hint">Anyone can check this result with the code on any phone at <a class="link" href="#/check">Check a result</a>.</div>` : ''}
     ${subs.length > 1 ? `<div class="card gap"><div class="b">By subject</div>${subs.map(x => { const p = x.total > 0 ? x.score / x.total * 100 : 0; return `<div class="gap0"><div class="row between sm"><span>${esc(x.name)}</span><span class="b">${num(x.score)} / ${num(x.total)}${q.show_percentage ? ` (${pct2(p)}%)` : ''}</span></div><div class="bar" style="margin-top:5px"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div></div>`; }).join('')}<div class="row between gap0 b" style="border-top:1px solid var(--line);padding-top:10px"><span>Aggregate</span><span class="brass">${num(r.score)} / ${num(r.total)}</span></div></div>` : ''}
     ${!d.preview && r.passed && q.prize_enabled ? `<div class="card gap" id="pz-card"><div class="b">${ic('zap', 16)} ${esc((q.prize_text && q.prize_text.desc) || 'Prize')}</div><div class="sm mut gap0">${q.prize_mode === 'passmark' ? 'Everyone who passes qualifies. ' : 'Only the top 3 win. '}Submit your bank details to claim it if you win.</div><button class="btn brass sm gap" data-act="pz-open" data-aid="${esc(att.id)}">Claim prize</button></div>` : ''}
     <div class="col gap">
@@ -3895,6 +3866,7 @@ function resultScreen(d) {
       ${S.me && S.me.anon ? `<a class="btn brass block" href="#/auth/signup">Create an account to keep your results</a>` : ''}
       ${back}</div></div>`);
   RES.d = d;
+  sealCount(); if (!d.preview) loadGlobalRank('#gr-card');
   if (r.passed && !d.preview && att.submitted_at && Date.now() - new Date(att.submitted_at) < 30000) setTimeout(confetti, 250);
   if (d.preview && r.passed) setTimeout(confetti, 250);
 }
@@ -3911,9 +3883,7 @@ async function waecResult(d) {
   const th = 'padding:10px 12px;font-size:12.5px', td = 'padding:10px 12px;border-top:1px solid var(--line)';
   setView(`<div class="wrap narrow">
     <div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><div class="grow"><div class="b trunc">${esc(q.title)}</div><div class="xs mut">Result slip</div></div></div>
-    <div class="card gap center"><div class="xs mut">CANDIDATE</div><div class="b" style="font-size:20px">${esc(WAEC.d.name)}</div>${att.submitted_at ? `<div class="xs mut">${esc(fmtDT(att.submitted_at))}</div>` : ''}${att.result_code ? `<div class="xs mut gap0">Result code: <b style="letter-spacing:.08em;color:var(--tx)">${esc(att.result_code)}</b> <button class="btn sm" data-act="copy" data-v="${esc(att.result_code)}">Copy</button></div>` : ''}</div>
-    ${d.summary.rank ? `<div class="card gap"><b>Leaderboard position</b><div class="h2">#${num(d.summary.rank.position)} <span class="sm mut">of ${num(d.summary.rank.participants)}</span></div></div>` : ''}
-    ${d.summary.global_rank ? `<div class="card gap"><b>Global rank</b><div class="h2">#${num(d.summary.global_rank.rank)} <span class="sm mut">of ${num(d.summary.global_rank.total)}</span></div><div class="sm mut">${num(d.summary.global_rank.avg_pct,1)}% average across ${num(d.summary.global_rank.quizzes)} eligible quizzes</div></div>` : ''}
+    <div class="card gap center"><div class="xs mut">CANDIDATE</div><div class="b" style="font-size:20px">${esc(WAEC.d.name)}</div>${att.submitted_at ? `<div class="xs mut">${esc(fmtDT(att.submitted_at))}</div>` : ''}</div>
     <div class="card gap" style="padding:0;overflow:hidden"><table style="width:100%;border-collapse:collapse"><tr style="background:var(--s1);text-align:left"><th style="${th}">Subject</th><th style="${th};text-align:center">Score</th><th style="${th};text-align:center">Grade</th></tr>
       ${rows.map(x => `<tr><td style="${td}"><div class="b">${esc(x.name)}</div><div class="xs mut">${esc(x.remark)}</div></td><td style="${td};text-align:center" class="b">${num(x.score)}${+x.essay_pending > 0 ? '*' : ''}</td><td style="${td};text-align:center"><span class="badge ${gc(x.grade)}" style="font-size:14px;padding:4px 12px">${esc(x.grade)}</span></td></tr>`).join('') || `<tr><td style="${td}" colspan="3">No subjects to show.</td></tr>`}
     </table></div>
@@ -4078,9 +4048,10 @@ function reviewScreen(d) {
       inner=`<div class="sm"><span class="mut">Your answer:</span> <b class="${r.is_correct?'ok':'bad'}">${esc(typeof ans==='string'&&ans.trim()?ans:'(blank)')}</b></div><div class="sm gap0"><span class="mut">Accepted:</span> <b>${esc(cor.join(' / '))}</b></div>`;
     } else if(x.type==='essay') {
       inner=essReview(ans,x.id,d);
+      if(d.mgr&&!d.preview)inner+=`<div class="row gap0"><input class="inp" type="number" step="0.5" min="0" max="${x.marks}" id="gr-${x.id}" value="${r.graded?r.marks_awarded:''}" placeholder="Marks" style="max-width:110px"><span class="mut sm">out of ${num(x.marks)}</span><button class="btn sm brass" data-act="grade" data-q="${x.id}">Save marks</button></div>`;
     }
-    if(d.mgr&&!d.preview) inner+=`<div class="card tight gap0"><div class="row between"><b class="sm">Creator mark adjustment</b>${r.manual?'<span class="badge gold">Manual override saved</span>':''}</div><div class="row gap0"><input class="inp" type="number" step="0.01" id="gr-${x.id}" value="${r.marks_awarded==null?'':r.marks_awarded}" placeholder="Enter any mark" style="max-width:145px"><span class="mut sm">Question value: ${num(x.marks)} marks. Negative marks are allowed.</span></div><button class="btn sm brass gap0" data-act="override-mark" data-q="${x.id}" data-aid="${d.aid}">Save custom mark</button></div>`;
-    out+=`<div class="rev ${st}"><div class="row between"><b class="sm">Question ${n}</b><span class="badge ${kind==='correct'?'ok':kind==='incorrect'?'bad':'warn'}">${kind==='skipped'?'Skipped':kind==='correct'?'Correct':'Incorrect'} · ${num(r.marks_awarded||0)} / ${num(x.marks)}${r.manual?' · Manual':''}</span></div><div class="qbody" style="font-size:16px">${clean(x.body)}</div>${inner}${r.explanation?`<div class="card tight gap0" style="border-left:3px solid var(--info)"><div class="xs mut">${x.type==='essay'?'Marking guide':'Explanation'}</div><div class="qbody" style="font-size:15px;margin:2px 0 0">${clean(r.explanation)}</div></div>`:''}</div>`;
+    if(d.mgr&&!d.preview&&x.type!=='essay'){inner+=ovBox(x,r);}
+    out+=`<div class="rev ${st}"><div class="row between"><b class="sm">Question ${n}</b><span class="badge ${kind==='correct'?'ok':kind==='incorrect'?'bad':'warn'}">${kind==='skipped'?'Skipped':kind==='correct'?'Correct':'Incorrect'} · ${num(r.marks_awarded||0)} / ${num(x.marks)}${r.manual?' · adjusted':''}</span></div><div class="qbody" style="font-size:16px">${clean(x.body)}</div>${inner}${r.explanation?`<div class="card tight gap0" style="border-left:3px solid var(--info)"><div class="xs mut">${x.type==='essay'?'Marking guide':'Explanation'}</div><div class="qbody" style="font-size:15px;margin:2px 0 0">${clean(r.explanation)}</div></div>`:''}</div>`;
   });
   const filters=[['all','All',counts.all],['correct','Correct',counts.correct],['incorrect','Incorrect',counts.incorrect],['skipped','Skipped',counts.skipped]];
   setView(`<div class="wrap narrow"><div class="row"><button class="iconbtn" data-act="${d.preview?'rv-back-pv':'back'}" aria-label="Back">${ic('back',18)}</button><h1 class="h2 grow">Review answers</h1></div>
@@ -4090,7 +4061,6 @@ function reviewScreen(d) {
   essHydrate();
 }
 ACT['rv-filter']=el=>{RV.filter=el.dataset.f;reviewScreen(RV.d);};
-ACT['override-mark'] = async btn => { const raw=$('#gr-'+btn.dataset.q).value.trim(); if(raw==='') return toast('Enter a mark first.','bad'); const v=Number(raw); if(!Number.isFinite(v)) return toast('Enter a valid mark.','bad'); busy(btn,true); try { await rpc('override_answer',{p_attempt_id:btn.dataset.aid,p_question_id:btn.dataset.q,p_marks:v}); toast('Manual mark saved; result recalculated.','ok'); await vReview([btn.dataset.aid],{},V.tok); } catch(e) { toast(cleanErr(e),'bad'); busy(btn,false); } };
 
 /* ---------- practice weak spots (client-side self-quiz, nothing graded or saved) ---------- */
 const PW = { items: [], key: {}, idx: 0, checked: false, picked: null, right: 0, total: 0 };
@@ -4188,7 +4158,7 @@ ACT.grade = async btn => {
   const qid = btn.dataset.q, v = parseFloat($('#gr-' + qid).value); if (isNaN(v)) return toast('Enter the marks', 'bad');
   busy(btn, true);
   try {
-    await rpc('override_answer', { p_attempt_id: RV.d.aid, p_question_id: qid, p_marks: v });
+    await rpc('grade_essay', { p_attempt_id: RV.d.aid, p_question_id: qid, p_marks: v });
     const rv = RV.d.review.find(x => x.question_id === qid); let msg = 'Marks saved';
     if (rv && essHas(rv.answer)) { try { await essClean(RV.d.aid, qid, rv.answer, (RV.tr || {})[qid]); msg = 'Marks saved. The photo and voice files were deleted.'; } catch (e) { msg = 'Marks saved, but the files could not be deleted: ' + cleanErr(e); } }
     toast(msg, 'ok'); if (rv) { rv.marks_awarded = v; rv.graded = true; } await vReview([RV.d.aid], {}, V.tok);
@@ -4212,7 +4182,7 @@ async function vOwnerResults([qid], query, tok) {
   OR.rows = atts.map(a => {
     const r = Array.isArray(a.attempt_results) ? a.attempt_results[0] : a.attempt_results;
     const expired = a.status === 'ongoing' && new Date(a.expires_at) < now;
-    return { id: a.id, user_id: a.user_id, name: a.display_name, guest: a.is_guest, status: a.status, expired, reason: a.submit_reason || '', score: r ? +r.score : null, total: r ? +r.total : null, pct: r ? +r.percentage : null, passed: r ? r.passed : null, time: r ? r.time_taken_sec : null, started: a.started_at, submitted: a.submitted_at, cheats: (a.cheat_log || []).filter(c => c.n).length, cheatLog: a.cheat_log || [], intake: a.intake || {}, subs: r ? (r.subject_scores || []) : [], pending: r ? r.pending_review : false, no: a.attempt_no };
+    return { id: a.id, code: a.result_code, user_id: a.user_id, name: a.display_name, guest: a.is_guest, status: a.status, expired, reason: a.submit_reason || '', score: r ? +r.score : null, total: r ? +r.total : null, pct: r ? +r.percentage : null, passed: r ? r.passed : null, time: r ? r.time_taken_sec : null, started: a.started_at, submitted: a.submitted_at, cheats: (a.cheat_log || []).filter(c => c.n).length, cheatLog: a.cheat_log || [], intake: a.intake || {}, subs: r ? (r.subject_scores || []) : [], pending: r ? r.pending_review : false, no: a.attempt_no };
   });
   await qb2PickAdjustRows(qid, OR.rows, quiz);
   OR.rows.sort((a, b) => { const fa = a.score != null, fb = b.score != null; if (fa !== fb) return fa ? -1 : 1; return (b.score || 0) - (a.score || 0) || (a.time || 1e9) - (b.time || 1e9); });
@@ -4222,13 +4192,13 @@ const statusLbl = r => r.status === 'ongoing' ? (r.expired ? 'Expired' : 'Ongoin
 function orDraw() {
   const q = OR.quiz, all = OR.rows, done = all.filter(r => r.score != null);
   const avg = done.length ? done.reduce((a, r) => a + r.pct, 0) / done.length : 0, pass = done.length ? done.filter(r => r.passed).length / done.length * 100 : 0;
-  const rows = all.filter(r => OR.filter === 'all' || (OR.filter === 'completed' && r.status === 'completed') || (OR.filter === 'ongoing' && r.status === 'ongoing') || (OR.filter === 'auto' && r.status === 'auto_submitted') || (OR.filter === 'pending' && r.pending));
+  const rows = all.filter(r => OR.filter === 'all' || (OR.filter === 'completed' && r.status === 'completed') || (OR.filter === 'ongoing' && r.status === 'ongoing') || (OR.filter === 'auto' && r.status === 'auto_submitted'));
   let rank = 0;
   setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><div class="grow"><h1 class="h2 trunc">${esc(q.title)}</h1><div class="xs mut">All attempts, highest score first</div></div></div>
     <div class="stats gap"><div class="stat"><b>${all.length}</b><span>Attempts</span></div><div class="stat"><b>${num(avg, 1)}%</b><span>Average</span></div><div class="stat"><b>${num(pass, 0)}%</b><span>Pass rate</span></div></div>
     <div class="row gap wrapf"><button class="btn brass grow" data-act="or-xlsx">${ic('download', 18)} Excel spreadsheet</button><button class="btn grow" data-act="or-pdf">${ic('file', 18)} PDF report</button>${q.show_results && q.release_mode === 'manual' ? `<button class="btn grow" data-act="or-release">${q.results_released ? 'Hide results' : 'Release results'}</button>` : ''}</div>
     <button class="btn block" data-act="or-health">${ic('shield', 18)} Question health-check</button>
-    <div class="chips gap0">${[['all', 'All'], ['pending', 'Needs marking'], ['completed', 'Completed'], ['ongoing', 'Ongoing'], ['auto', 'Auto-submitted']].map(f => `<button class="chip ${OR.filter === f[0] ? 'on' : ''}" data-act="or-f" data-f="${f[0]}">${f[1]}${f[0]==='pending'?` (${all.filter(r=>r.pending).length})`:''}</button>`).join('')}</div>
+    <div class="chips gap0">${[['all', 'All'], ['completed', 'Completed'], ['ongoing', 'Ongoing'], ['auto', 'Auto-submitted']].map(f => `<button class="chip ${OR.filter === f[0] ? 'on' : ''}" data-act="or-f" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
     <div class="gap0">${rows.length ? rows.map(r => {
     const rk = r.score != null ? ++rank : '-';
     return `<div class="lbrow" style="display:block"><div class="row" style="gap:12px;align-items:flex-start"><div class="rk">${rk}</div><div class="grow" style="min-width:0"><div class="b trunc">${esc(r.name)}${r.guest ? ' <span class="badge">guest</span>' : ''}${r.dept ? ` <span class="badge">${esc(r.dept)}</span>` : ''}</div>
@@ -4249,6 +4219,7 @@ ACT['or-info'] = el => {
   const ik = Object.entries(r.intake || {});
   openSheet(`<h3 class="h2">@${esc(r.name)}</h3><div class="sm mut">Attempt ${r.no} · started ${fmtDT(r.started)}${r.submitted ? ' · submitted ' + fmtDT(r.submitted) : ''}</div>
     <div class="row wrapf gap0" style="gap:6px"><span class="badge">${statusLbl(r)}</span>${r.reason ? `<span class="badge">${esc(r.reason.replace(/^anticheat:/, 'Anti-cheat: '))}</span>` : ''}</div>
+    ${r.code ? `<div class="sm gap0">Result code: <b class="kbd">${esc(r.code)}</b></div>` : ''}
     ${r.subs.length ? `<div class="card tight gap">${r.subs.map(s => `<div class="row between sm"><span>${esc(s.name)}</span><b>${num(s.score)} / ${num(s.total)}</b></div>`).join('')}</div>` : ''}
     ${ik.length ? `<div class="b gap">Their answers to your form</div>${ik.map(([k, v]) => `<div class="sm gap0"><span class="mut">${esc(k)}</span><br><b>${esc(v || '-')}</b></div>`).join('')}` : ''}
     ${r.cheatLog.filter(c => c.n).length ? `<div class="b gap bad">Anti-cheat log</div>${r.cheatLog.filter(c => c.n).map(c => `<div class="sm gap0">${fmtDT(c.t)}: ${esc(c.r)}</div>`).join('')}` : ''}
@@ -4924,45 +4895,160 @@ ACT['pwa-check'] = async () => {
 
 qb2RouteInit();
 
+
+/* ============================================================
+   v2.1 additions: loader, difficulty, draw settings, rank, check code
+   ============================================================ */
+const numOrNull = v => (v == null || v === '' || isNaN(+v)) ? null : +v;
+const topBar = on => { const el = $('#qb-top'); if (el) el.classList.toggle('on', !!on); };
+async function splashHold() {
+  let seen = false; try { seen = sessionStorage.getItem('qb_splash') === '1'; sessionStorage.setItem('qb_splash', '1'); } catch (e) { }
+  if (seen || !$('.qb-splash')) return;
+  const tips = ['Sharpening pencils...', 'Shuffling questions...', 'Checking the timer...', 'Warming up the leaderboard...'];
+  let i = 0; const tip = $('#qb-tip');
+  const iv = setInterval(() => { i = (i + 1) % tips.length; if (tip) tip.textContent = tips[i]; }, 650);
+  const wait = 1300 - performance.now(); if (wait > 0) await sleep(wait);
+  clearInterval(iv);
+}
+const DIFF_LBL = { easy: 'Easy', moderate: 'Moderate', difficult: 'Difficult' };
+const diffHtml = q => `<label class="lbl">Difficulty <span class="mut">(students never see this)</span></label><div class="seg dif-seg gap0">${['easy', 'moderate', 'difficult'].map(d => `<button class="d-${d} ${(q.difficulty || 'moderate') === d ? 'on' : ''}" data-act="q-diff" data-q="${q.id}" data-v="${d}">${DIFF_LBL[d]}</button>`).join('')}</div>`;
+ACT['q-diff'] = el => { const q = edQ(el.dataset.q); if (!q) return; q.difficulty = el.dataset.v; E.lastDiff = q.difficulty; q._open = true; edDirty(); edRenderQs(); };
+CHG['q-match'] = el => { const q = edQ(el.dataset.q); if (!q) return; q.match_mode = el.value; edDirty(); };
+
+function edPool(setId) {
+  const a = E.qs.filter(q => q.set_id === setId && q.type !== 'passage'), c = k => a.filter(q => (q.difficulty || 'moderate') === k).length;
+  return { all: a.length, easy: c('easy'), moderate: c('moderate'), difficult: c('difficult'), marks: a.reduce((z, q) => z + (+q.marks || 0), 0) };
+}
+const edPoolText = s => { const p = edPool(s.id); return `This set has ${p.all} question${p.all === 1 ? '' : 's'}: ${p.difficult} difficult, ${p.moderate} moderate and ${p.easy} easy. Together they carry ${num(p.marks)} marks.`; };
+function edDrawHint(s) {
+  const p = edPool(s.id), qv = [s.draw_easy, s.draw_moderate, s.draw_difficult], any = qv.some(v => v != null && v !== ''), sum = qv.reduce((a, v) => a + (+v || 0), 0);
+  if (any) {
+    let t = `Each person gets ${sum} question${sum === 1 ? '' : 's'}: ${+s.draw_easy || 0} easy, ${+s.draw_moderate || 0} moderate, ${+s.draw_difficult || 0} difficult, picked at random every attempt.`, cls = '';
+    if (sum > p.all) { t = `That asks for ${sum} questions but the set only has ${p.all}.`; cls = 'bad'; }
+    else { const short = ['easy', 'moderate', 'difficult'].filter(k => (+s['draw_' + k] || 0) > p[k]); if (short.length) { t += ` Not enough ${short.join(' and ')} questions, so other questions fill the gap.`; cls = 'warnc'; } }
+    return { t, cls };
+  }
+  if (s.draw_count) return s.draw_count > p.all ? { t: `That asks for ${s.draw_count} questions but the set only has ${p.all}.`, cls: 'bad' } : { t: `Each person gets ${s.draw_count} random question${s.draw_count === 1 ? '' : 's'} from this set, a fresh draw every attempt.`, cls: '' };
+  return { t: 'Everyone gets every question in this set.', cls: '' };
+}
+const edTargetHint = s => s.target_marks ? `A score here is marks earned ÷ marks of the questions that person got × ${num(s.target_marks)}. Your negative marking is applied first.` : 'No scaling: the score is the plain marks earned.';
+function edDrawBox(s) {
+  return `<div class="card tight gap" style="margin-top:12px"><div class="b sm">Random draw and score scaling</div>
+    <div class="hint" id="set-pool" style="margin-top:2px"></div>
+    <label class="lbl" for="set-draw">Questions each person gets (empty = all)</label>
+    <input class="inp" id="set-draw" data-inp="setdraw" type="number" inputmode="numeric" min="1" step="1" value="${s.draw_count ?? ''}" placeholder="e.g. 10">
+    <label class="lbl">Mix by difficulty (optional)</label>
+    <div class="draw-grid">${[['draw_easy', 'Easy'], ['draw_moderate', 'Moderate'], ['draw_difficult', 'Difficult']].map(([k, l]) => `<div><span class="xs mut">${l}</span><input class="inp" data-inp="setdq" data-k="${k}" type="number" inputmode="numeric" min="0" step="1" value="${s[k] ?? ''}" placeholder="0"></div>`).join('')}</div>
+    <div class="hint" id="set-drawhint"></div>
+    <label class="lbl" for="set-target">This set is worth (marks)</label>
+    <input class="inp" id="set-target" data-inp="settarget" type="number" inputmode="decimal" min="0" step="0.5" value="${s.target_marks ?? ''}" placeholder="Empty = no scaling">
+    <div class="hint" id="set-targethint"></div></div>`;
+}
+function edDrawRefresh() {
+  const s = E.sets.find(x => x.id === E.active); if (!s) return;
+  const a = $('#set-pool'); if (a) a.textContent = edPoolText(s);
+  const h = $('#set-drawhint'); if (h) { const r = edDrawHint(s); h.className = 'hint ' + r.cls; h.textContent = r.t; }
+  const t = $('#set-targethint'); if (t) t.textContent = edTargetHint(s);
+}
+INP.setdraw = el => { const s = E.sets.find(x => x.id === E.active); if (!s) return; s.draw_count = el.value === '' ? null : Math.max(1, Math.floor(+el.value) || 1); edDirty(); edDrawRefresh(); };
+INP.setdq = el => {
+  const s = E.sets.find(x => x.id === E.active); if (!s) return;
+  s[el.dataset.k] = el.value === '' ? null : Math.max(0, Math.floor(+el.value) || 0);
+  const qv = [s.draw_easy, s.draw_moderate, s.draw_difficult];
+  if (qv.some(v => v != null)) { const sum = qv.reduce((a, v) => a + (+v || 0), 0); s.draw_count = sum || null; const dc = $('#set-draw'); if (dc) dc.value = sum || ''; }
+  edDirty(); edDrawRefresh();
+};
+INP.settarget = el => { const s = E.sets.find(x => x.id === E.active); if (!s) return; const v = parseFloat(el.value); s.target_marks = v > 0 ? v : null; edDirty(); edDrawRefresh(); };
+
+CHG.psack = el => { const b = $('#ps-go'); if (!b) return; b.disabled = !el.checked; b.style.opacity = el.checked ? '1' : '.5'; if (el.checked) { b.classList.remove('ps-go-ready'); void b.offsetWidth; b.classList.add('ps-go-ready'); } };
+
+function sealCount() {
+  const el = $('#seal-n'); if (!el) return;
+  const fin = el.dataset.final || '', m = fin.match(/^(-?\d+(?:\.\d+)?)(.*)$/);
+  if (!m || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) return;
+  const to = parseFloat(m[1]), dec = (m[1].split('.')[1] || '').length, suf = m[2], t0 = performance.now(), dur = 900;
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(dec) + suf; if (k < 1) requestAnimationFrame(step); else el.textContent = fin; };
+  requestAnimationFrame(step);
+}
+async function loadGlobalRank(sel) {
+  if (!$(sel) || !loggedIn()) return;
+  try {
+    const g = await rpc('get_my_global_rank', {});
+    const el = $(sel); if (!el) return;
+    el.innerHTML = g
+      ? `<a class="rk-card" href="#/global-leaderboard"><div class="rk-n">#${g.rank}</div><div class="grow"><b>Your overall rank</b><div class="xs mut">out of ${g.total} · average ${num(g.avg_pct, 1)}% across ${g.quizzes} quiz${+g.quizzes === 1 ? '' : 'zes'}</div></div></a>`
+      : `<a class="rk-card" href="#/explore"><div class="rk-n">${ic('trophy', 26)}</div><div class="grow"><b>Get your overall rank</b><div class="xs mut">Finish a public quiz and your rank across all quizzes shows here.</div></div></a>`;
+  } catch (e) { const el = $(sel); if (el) el.innerHTML = ''; }
+}
+
+/* ---------- creator tools on the review screen ---------- */
+function ovBox(x, r) {
+  const cur = r.marks_awarded == null ? 0 : +r.marks_awarded;
+  return `<div class="card tight gap0" style="margin-top:10px"><div class="xs mut" style="margin-bottom:6px">Creator tools${r.manual ? ' · marks adjusted by you' : ''}</div>
+    <div class="row gap0" style="gap:8px;flex-wrap:wrap"><input class="inp" type="number" step="0.25" min="${-x.marks}" max="${x.marks}" id="ov-${x.id}" value="${num(cur)}" style="max-width:100px"><span class="mut sm">out of ${num(x.marks)}</span>
+    <button class="btn sm brass" data-act="ov-save" data-q="${x.id}">Save marks</button>${r.is_correct ? '' : `<button class="btn sm" data-act="ov-full" data-q="${x.id}">Mark correct</button>`}</div>
+    ${x.type === 'fib' && typeof r.answer === 'string' && r.answer.trim() && !r.is_correct ? `<button class="btn sm gap0" data-act="ov-accept" data-q="${x.id}">Accept "${esc(r.answer.trim().slice(0, 40))}" for everyone</button><div class="hint">Adds it as an accepted answer and corrects everyone who wrote it.</div>` : ''}</div>`;
+}
+async function ovSend(btn, qid, marks) {
+  busy(btn, true);
+  try { await rpc('override_answer', { p_attempt_id: RV.d.aid, p_question_id: qid, p_marks: marks }); toast('Marks saved', 'ok'); await vReview([RV.d.aid], {}, V.tok); }
+  catch (e) { toast(cleanErr(e), 'bad'); } finally { busy(btn, false); }
+}
+ACT['ov-save'] = btn => { const qid = btn.dataset.q, v = parseFloat($('#ov-' + qid).value); if (isNaN(v)) return toast('Enter the marks', 'bad'); return ovSend(btn, qid, v); };
+ACT['ov-full'] = btn => { const x = RV.d.questions.questions.find(z => z.id === btn.dataset.q); if (!x) return; return ovSend(btn, x.id, +x.marks); };
+ACT['ov-accept'] = async btn => {
+  const qid = btn.dataset.q, rv = RV.d.review.find(z => z.question_id === qid); if (!rv || typeof rv.answer !== 'string') return;
+  if (!await ask({ title: 'Accept this answer for everyone?', text: 'It becomes an accepted answer for this question, and everyone who wrote it gets full marks.', ok: 'Accept' })) return;
+  busy(btn, true);
+  try { const n = await rpc('accept_answer_for_all', { p_question_id: qid, p_answer: rv.answer }); toast(n ? `Corrected ${n} attempt${n === 1 ? '' : 's'}` : 'Answer added', 'ok'); await vReview([RV.d.aid], {}, V.tok); }
+  catch (e) { toast(cleanErr(e), 'bad'); } finally { busy(btn, false); }
+};
+
+/* ---------- check a result with its code ---------- */
+async function vCheck([code], query, tok) {
+  const shell = body => setView(`<div class="wrap narrow"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">Check a result</h1></div>${body}</div>`);
+  const form = (val = '') => `<div class="card gap"><label class="lbl" for="chk-code" style="margin-top:0">Result code</label><div class="row"><input class="inp" id="chk-code" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="e.g. 4829 1756 03" value="${esc(val)}"><button class="btn brass" data-act="chk-go">Check</button></div><div class="hint">Type the 6 to 10 digit code shown when the quiz was submitted. It works on any phone, with no sign-in.</div></div>`;
+  const bind = () => { const i = $('#chk-code'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') ACT['chk-go'](); }); };
+  if (!code) { shell(form()); bind(); return; }
+  shell(form(code) + skel(1)); bind();
+  let d;
+  try { d = await rpc('check_result_code', { p_code: code }); }
+  catch (e) { if (stale(tok)) return; shell(form(code) + `<div class="card gap" style="border-color:var(--bad)"><b class="bad">Could not check that code</b><div class="sm mut">${esc(cleanErr(e))}</div></div>`); bind(); return; }
+  if (stale(tok)) return;
+  let out;
+  if (!d || !d.found) out = `<div class="card gap" style="border-color:var(--bad)"><b class="bad">No result found</b><div class="sm mut">Check the digits and try again.</div></div>`;
+  else if (d.status === 'ongoing') out = `<div class="card gap"><b>${esc(d.quiz_title)}</b><div class="sm mut">This attempt by ${esc(d.name)} has not been submitted yet.</div></div>`;
+  else if (!d.visible || !d.result) out = `<div class="card gap"><b>${esc(d.quiz_title)}</b><div class="sm mut">${esc(d.name)} submitted this quiz, but the creator has not released the results yet.</div></div>`;
+  else {
+    const r = d.result, pct = +r.percentage, main = d.show_percentage ? pct2(pct) + '%' : num(r.score), sub = d.show_percentage ? `${num(r.score)} / ${num(r.total)}` : `out of ${num(r.total)}`, rk = d.rank;
+    out = `<div class="card gap center"><div class="xs mut">${esc(d.quiz_title)}</div><div class="b" style="font-size:17px">${esc(d.name)}</div>
+      <div class="seal gap"><div><b>${esc(main)}</b><span>${esc(sub)}</span></div></div>
+      <span class="badge ${r.passed ? 'ok' : 'bad'}">${r.passed ? 'Passed' : 'Not passed'} · pass mark ${d.pass_mark}%</span>
+      ${r.pending_review ? '<div class="sm warnc gap0">Some essay answers are still waiting to be marked.</div>' : ''}</div>
+      <div class="stats cnt gap0" style="margin-top:12px"><div class="stat"><b>${+r.correct}</b><span>Correct</span></div><div class="stat"><b>${+r.wrong}</b><span>Failed</span></div><div class="stat"><b>${+r.skipped}</b><span>Skipped</span></div></div>
+      ${rk ? `<div class="rk-card"><div class="rk-n">#${rk.position}</div><div class="grow"><b>Rank in this quiz</b><div class="xs mut">out of ${rk.participants} participant${rk.participants === 1 ? '' : 's'} · top ${rk.top_percent}%</div></div></div>` : ''}
+      <div class="xs mut center gap0">${r.time_taken_sec != null ? 'Time used ' + fmtDur(r.time_taken_sec) + ' · ' : ''}${d.submitted_at ? fmtDT(d.submitted_at) : ''}</div>`;
+  }
+  shell(form(code) + out); bind();
+}
+ACT['chk-go'] = () => { const v = (($('#chk-code') || {}).value || '').replace(/\D/g, ''); if (v.length < 6) return toast('Enter the 6 to 10 digit code', 'bad'); nav('/check/' + v); };
+
 async function boot() {
   let th = 'dark'; try { th = localStorage.getItem('qb_theme') || 'dark'; } catch (e) { }
   applyTheme(th);
-  // Load Supabase after the app shell has parsed; this avoids blocking the large inline app script.
-  try { if (typeof supabase === 'undefined' || !supabase.createClient) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); }
-  catch (e) {
-    $('#app').innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px"><div><div style="font-family:var(--serif);font-size:30px">QuizBuilt</div><p class="mut gap0" style="max-width:320px;margin:10px auto">QuizBuilt could not connect to its app service. Check your connection, then retry. If you have opened QuizBuilt before, try again when the network is stable so the app can refresh.</p><button class="btn brass gap" onclick="location.reload()">Retry loading</button></div></div>`;
-    return;
-  }
   if (typeof supabase === 'undefined' || !supabase.createClient) {
-    $('#app').innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px"><div><div style="font-family:var(--serif);font-size:30px">QuizBuilt</div><p class="mut gap0" style="max-width:300px;margin:10px auto">The app service library did not load. Check your internet connection and retry.</p><button class="btn brass gap" onclick="location.reload()">Retry loading</button></div></div>`;
+    $('#app').innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px"><div><div style="font-family:var(--serif);font-size:30px">QuizBuilt</div><p class="mut gap0" style="max-width:300px;margin:10px auto">Could not load. Check your internet connection and try again.</p><button class="btn brass gap" onclick="location.reload()">Reload</button></div></div>`;
     return;
   }
   sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
-  // Paint the app immediately. Profile and cloud-library hydration continue in the background.
-  // Use the last known profile for the first paint so signed-in users do not flash the signed-out screen.
-  const cacheMe = () => { try { if (S.me && !S.me.anon) localStorage.setItem('qb_me_cache', JSON.stringify(S.me)); else localStorage.removeItem('qb_me_cache'); } catch (e) {} };
-  try { const c = JSON.parse(localStorage.getItem('qb_me_cache') || 'null'); if (c && c.id && !S.me) S.me = c; } catch (e) {}
-  const meBefore = JSON.stringify(S.me);
+  try { await loadMe(); } catch (e) { console.warn(e); S.me = null; }
+  try { await QB2.hydrateCloud(); } catch (e) { console.warn(e); }
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { S.me = null; S.session = null; QB2.cloudEnabled = false; QB2.data = null; QB2.loadedKey = null; } else if (ev === 'SIGNED_IN') { loadMe().then(() => QB2.hydrateCloud()).then(() => { renderChrome(); if (parseHash().path.startsWith('/qb2')) render(); }).catch(console.warn); } });
+  await splashHold();
   renderChrome();
   window.addEventListener('hashchange', render);
   window.addEventListener('unhandledrejection', e => console.error(e.reason));
-  sb.auth.onAuthStateChange((ev, session) => {
-    if (ev === 'SIGNED_OUT') { S.me = null; S.session = null; S.profileLoaded = false; QB2.cloudEnabled = false; QB2.data = null; QB2.loadedKey = null; try { localStorage.removeItem('qb_me_cache'); } catch (e) {} renderChrome(); render(); }
-    else if (ev === 'SIGNED_IN') {
-      // Returning to the app re-fires SIGNED_IN for the same user. Do nothing then, so the screen is not redrawn.
-      if (S.profileLoaded && S.me && session && session.user && S.me.id === session.user.id) return;
-      const prev = S.me && S.me.id;
-      loadMe().then(() => QB2.hydrateCloud()).then(() => { S.profileLoaded = true; cacheMe(); renderChrome(); if ((S.me && S.me.id) !== prev) render(); }).catch(console.warn);
-    }
-  });
   render();
-  (async () => {
-    try { await loadMe(); } catch (e) { console.warn('Profile loading:', e); S.me = null; }
-    try { await QB2.hydrateCloud(); } catch (e) { console.warn('Cloud library loading:', e); }
-    S.profileLoaded = true; cacheMe(); renderChrome();
-    // Redraw only if the account state differs from what was first painted (or on the study hub, which needs cloud data).
-    if (JSON.stringify(S.me) !== meBefore || parseHash().path.startsWith('/qb2')) render();
-  })();
 }
 boot();
 
