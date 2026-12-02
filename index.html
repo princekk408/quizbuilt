@@ -1155,7 +1155,24 @@ function needLogin(msg) {
   nav('/auth/login'); return false;
 }
 const nav = p => { if (location.hash === '#' + p) render(); else location.hash = '#' + p; };
-const setView = html => { const v = $('#view'); if (v) { v.innerHTML = html; window.scrollTo(0, 0); } };
+const setView = html => { const v = $('#view'); if (v) { v.innerHTML = html; window.scrollTo(0, 0); setTimeout(hydrateDrawn, 0); } };
+/* Number of questions each candidate actually answers (the draw limit), cached per quiz. null = no limit, so use the full count. */
+const DRAWN = {};
+async function fetchDrawn(ids) {
+  ids = ids.filter(Boolean); if (!ids.length || typeof sb === 'undefined' || !sb) return;
+  try {
+    const { data, error } = await sb.from('question_sets').select('quiz_id,draw_count').in('quiz_id', ids);
+    if (error) throw error;
+    const by = {}; (data || []).forEach(r => { (by[r.quiz_id] = by[r.quiz_id] || []).push(r.draw_count); });
+    ids.forEach(id => { const a = by[id]; DRAWN[id] = a && a.length && a.every(v => v != null && +v > 0) ? a.reduce((t, v) => t + (+v), 0) : null; });
+  } catch (e) { ids.forEach(id => { if (!(id in DRAWN)) DRAWN[id] = null; }); }
+}
+async function hydrateDrawn() {
+  const els = [...document.querySelectorAll('[data-drawid]')]; if (!els.length) return;
+  const need = [...new Set(els.map(e => e.dataset.drawid))].filter(id => !(id in DRAWN));
+  if (need.length) await fetchDrawn(need);
+  els.forEach(e => { const n = DRAWN[e.dataset.drawid]; if (n != null && e.isConnected) e.textContent = n; });
+}
 const skel = (n = 3) => Array.from({ length: n }, () => '<div class="skel"></div>').join('');
 const parseHash = () => { const h = location.hash.replace(/^#/, '') || '/'; const [path, qs] = h.split('?'); return { path: path || '/', query: Object.fromEntries(new URLSearchParams(qs || '')) }; };
 
@@ -1273,7 +1290,7 @@ function slip(q, extra = '') {
   ].join(' ');
   return `<div class="slip"><a href="#/quiz/${esc(q.share_code)}" style="display:block"><div class="row wrapf" style="gap:6px">${b}</div>
     <h3>${esc(q.title)}</h3><div class="mut sm">by @${esc(q.owner_name || 'user')}</div>
-    <div class="meta"><span>${ic('help', 14)} ${q.question_count || 0} questions</span><span>${ic('clock', 14)} ${q.duration_sec ? q.duration_sec + 's' : q.duration_min + ' min'}</span>${S.me && q.owner_id === S.me.id && q.views_count != null ? `<span>${ic('eye', 14)} ${q.views_count}</span>` : ''}<span>${ic('users', 14)} ${q.attempts_count || 0}</span><span>${ic('heart', 14)} ${q.likes_count || 0}</span></div></a>${extra}</div>`;
+    <div class="meta"><span>${ic('help', 14)} <span data-drawid="${esc(q.id)}">${(DRAWN[q.id] != null ? DRAWN[q.id] : q.question_count) || 0}</span> questions</span><span>${ic('clock', 14)} ${q.duration_sec ? q.duration_sec + 's' : q.duration_min + ' min'}</span>${S.me && q.owner_id === S.me.id && q.views_count != null ? `<span>${ic('eye', 14)} ${q.views_count}</span>` : ''}<span>${ic('users', 14)} ${q.attempts_count || 0}</span><span>${ic('heart', 14)} ${q.likes_count || 0}</span></div></a>${extra}</div>`;
 }
 const keyChip = code => `<button class="keychip" data-act="copy" data-v="${esc(code)}" aria-label="Copy quiz key">${ic('key', 13)}<span>${esc(String(code || '').toUpperCase())}</span>${ic('copy', 12)}</button>`;
 const emptyBox = (icon, title, sub = '') => `<div class="empty">${ic(icon, 32)}<div class="b" style="color:var(--tx)">${esc(title)}</div>${sub ? `<div class="sm gap0">${sub}</div>` : ''}</div>`;
@@ -2258,7 +2275,7 @@ async function edSave(manual) {
     for (let i = 0; i < keys.length; i += 100) await db(sb.from('question_keys').upsert(keys.slice(i, i + 100)));
     const ans = E.qs.filter(q => q.type !== 'passage');
     const upd = await db(sb.from('quizzes').update({ question_count: ans.length, total_marks: ans.reduce((a, q) => a + (+q.marks || 0), 0) }).eq('id', qid).select().single());
-    E.quiz = Object.assign(E.quiz, { question_count: upd.question_count, total_marks: upd.total_marks });
+    E.quiz = Object.assign(E.quiz, { question_count: upd.question_count, total_marks: upd.total_marks }); delete DRAWN[qid];
     if (E.rev === rev0) { E.dirty = false; window.onbeforeunload = null; edPill('All changes saved', 'ok'); }
     else { E.dirty = true; edPill('Unsaved changes', 'warn'); clearTimeout(E.timer); E.timer = setTimeout(edSave, 800); }
     if (manual) toast('Saved', 'ok');
@@ -2523,6 +2540,8 @@ async function vQuiz([key], query, tok) {
   const [sets, atts, likes] = await Promise.all(jobs.map(p => p.catch(() => [])));
   if (stale(tok)) return;
   Q.sets = sets || []; Q.attempts = atts || []; Q.liked = !!(likes && likes.length);
+  delete DRAWN[quiz.id]; await fetchDrawn([quiz.id]); if (stale(tok)) return;
+  Q.drawn = DRAWN[quiz.id] != null ? DRAWN[quiz.id] : null;
   Q.pick = await qb2PickLoad(quiz); if (stale(tok)) return;
   drawQuiz();
 }
@@ -2545,7 +2564,7 @@ function drawQuiz() {
   const badges = [q.status === 'draft' ? '<span class="badge warn">Draft</span>' : '', q.is_challenge ? `<span class="badge gold">${ic('zap', 12)} Challenge</span>` : '',
     q.visibility === 'private' ? `<span class="badge">${ic('lock', 12)} Private</span>` : `<span class="badge">${ic('globe', 12)} Public</span>`, `<span class="badge">${esc(catName(q.category))}</span>`].join(' ');
   const facts = [
-    [`${q.question_count || 0}`, 'Questions'], [q.duration_sec ? `${q.duration_sec}s` : `${q.duration_min} min`, 'Time'], [`${q.pass_mark}%`, 'Pass mark']
+    [`${(Q.drawn != null ? Q.drawn : q.question_count) || 0}`, 'Questions'], [q.duration_sec ? `${q.duration_sec}s` : `${q.duration_min} min`, 'Time'], [`${q.pass_mark}%`, 'Pass mark']
   ].map(x => `<div class="stat"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
   const feats = [
     q.anticheat ? `<span class="badge bad">${ic('shield', 12)} Anti-cheat on</span>` : '', q.calculator !== 'none' ? `<span class="badge">${ic('calc', 12)} ${q.calculator} calculator</span>` : '',
@@ -2852,6 +2871,7 @@ function waGate(q, go) {
 function preStart(q) { waGate(q, () => preStartInner(q)); }
 function preStartInner(q) {
   const rules = [(q.duration_sec ? `You have <b>${q.duration_sec} seconds</b> once you start. Faster finishes rank higher.` : `You have <b>${q.duration_min} minute${q.duration_min === 1 ? '' : 's'}</b> once you start.`), `Pass mark is <b>${q.pass_mark}%</b>.`];
+  if (Q.drawn != null && Q.drawn < (q.question_count || 0)) rules.unshift(`You will answer <b>${Q.drawn} question${Q.drawn === 1 ? '' : 's'}</b>, picked at random from the quiz's question bank.`);
   if (q.anticheat) rules.push(`<b class="bad">Anti-cheat is ON.</b> Leaving this screen, switching apps, or the screen turning off gives a ${AC.GRACE_SEC}-second warning and then submits your quiz. ${AC.MAX_STRIKES} warnings submit it at once. Do not touch anything else while you take it.`);
   if (q.anticheat_voice) rules.push('Your <b>microphone</b> will be used to detect talking. Stay quiet during the quiz.');
   if (q.is_paid) rules.push(`This is a <b>paid quiz</b> — ${esc(q.price_currency || 'NGN')} ${num(q.price_amount || 0)} to start.`);
