@@ -1,54 +1,62 @@
-/* QuizBuilt offline shell + lightweight static asset cache. Supabase API data is never cached. */
-const QB_CACHE = 'quizbuilt-shell-v6';
-const QB_SHELL = ['./', './index.html', './manifest.webmanifest'];
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(QB_CACHE);
-    // Cache each shell file independently so a missing optional manifest cannot block installation.
-    for (const url of QB_SHELL) {
-      try { await cache.add(new Request(url, { cache: 'reload' })); } catch (_) {}
-    }
-    await self.skipWaiting();
-  })());
+/* QuizBuilt service worker
+   - The app page opens instantly from the saved copy, then refreshes itself in the background.
+   - The Supabase library, fonts and icons are cached after the first visit.
+   - Database and sign-in requests are never cached.
+   Upload this file next to index.html (replace the old sw.js). */
+const VER = 'qb-v3';
+const SHELL = './index.html';
+const PRE = ['./', './index.html', './manifest.webmanifest'];
+const CDN = ['cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(VER).then(c => Promise.all(PRE.map(u => c.add(u).catch(() => null)))));
 });
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('quizbuilt-') && k !== QB_CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== VER).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
-self.addEventListener('fetch', event => {
-  const req = event.request;
+
+const sig = r => (r.headers.get('etag') || '') + '|' + (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || '');
+
+async function shell(e) {
+  const cache = await caches.open(VER);
+  const cached = await cache.match(SHELL);
+  const net = fetch(e.request).then(async r => {
+    if (r && r.ok) {
+      const changed = cached && sig(cached) !== sig(r);
+      await cache.put(SHELL, r.clone());
+      if (changed) {
+        const all = await self.clients.matchAll({ type: 'window' });
+        all.forEach(c => c.postMessage({ type: 'qb-update' }));
+      }
+    }
+    return r;
+  }).catch(() => null);
+  if (cached) { e.waitUntil(net); return cached; }
+  return (await net) || new Response('You are offline. Connect to the internet and open QuizBuilt again.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+}
+
+async function swr(req) {
+  const cache = await caches.open(VER);
+  const hit = await cache.match(req);
+  const net = fetch(req).then(r => {
+    if (r && (r.ok || r.type === 'opaque')) cache.put(req, r.clone());
+    return r;
+  }).catch(() => hit);
+  return hit || net;
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Never cache Supabase data, auth, RPC calls, or storage responses.
-  if (url.hostname.endsWith('.supabase.co')) return;
-  // Cache-first for same-origin app shell and static files; refresh cache in background.
-  if (url.origin === self.location.origin) {
-    event.respondWith((async () => {
-      const cache = await caches.open(QB_CACHE);
-      const cached = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
-      const network = fetch(req).then(response => {
-        if (response && response.ok && (response.type === 'basic' || response.type === 'default')) cache.put(req, response.clone()).catch(() => {});
-        return response;
-      }).catch(() => null);
-      if (cached) { event.waitUntil(network); return cached; }
-      const fresh = await network;
-      if (fresh) return fresh;
-      if (req.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
-      return Response.error();
-    })());
-    return;
-  }
-  // Cache CDN scripts and fonts after first successful use for more resilient repeat visits.
-  if (['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(QB_CACHE + '-cdn');
-      const cached = await cache.match(req);
-      const fresh = fetch(req).then(response => { if (response && response.ok) cache.put(req, response.clone()).catch(() => {}); return response; }).catch(() => null);
-      if (cached) { event.waitUntil(fresh); return cached; }
-      return (await fresh) || Response.error();
-    })());
-  }
+  if (url.hostname.endsWith('supabase.co') || url.hostname.endsWith('supabase.in')) return;
+  if (url.origin === location.origin && url.pathname.endsWith('/sw.js')) return;
+  if (req.mode === 'navigate') { e.respondWith(shell(e)); return; }
+  if (CDN.includes(url.hostname) || url.origin === location.origin) { e.respondWith(swr(req)); }
 });
