@@ -590,6 +590,21 @@ html.xmas .btn.brass::after{content:"";position:absolute;top:0;bottom:0;left:-70
 .xm-banner b{font-family:var(--serif);font-size:19px;background:linear-gradient(90deg,#ff5a5f,#ffd23f,#2fbf71,#4cc9f0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 @media print{#xmas-lights,#xmas-snow{display:none!important}}
 @media (prefers-reduced-motion:reduce){#xmas-snow i{display:none}#xmas-lights i,.xm-b,.xm-star,.xm-banner,html.xmas .btn.brass::after,html.xmas .brand span{animation:none}}
+
+/* ===== v2.3: CGPA result slip + grade table editor ===== */
+.cg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+table.cg{width:100%;border-collapse:collapse;font-size:12.5px;min-width:300px}
+table.cg th{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--dim);font-weight:700;padding:6px 6px;border-bottom:1px solid var(--line2);text-align:left}
+table.cg td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.cg .r{text-align:right;white-space:nowrap}
+table.cg td:first-child{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.cg td b{color:var(--brass)}
+table.cg tfoot td{font-weight:700;border-bottom:0;color:var(--tx)}
+.cg-big{font-family:var(--serif);font-size:40px;line-height:1;color:var(--brass)}
+.sc-row{display:flex;align-items:center;gap:6px;margin-top:8px}
+.sc-row .inp{padding:8px 8px;min-width:0}
+.sc-row .sc-g{width:54px;text-align:center;font-weight:800;text-transform:uppercase}
+.sc-row .sc-m,.sc-row .sc-p{width:72px}
 </style>
 
 <style>
@@ -789,6 +804,7 @@ Object.assign(ICONS, {
   'external-link':'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>',
   'calendar-check':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15l2 2 5-5"/>'
 });
+const DEFAULT_SCALE = [{ grade: 'A', min: 80, points: 5 }, { grade: 'B', min: 70, points: 4 }, { grade: 'C', min: 60, points: 3 }, { grade: 'D', min: 50, points: 2 }, { grade: 'E', min: 40, points: 1 }, { grade: 'F', min: 0, points: 0 }];
 const XMAS = !!window.__xmas;
 const XMAS_LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#0e3b2c"/><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="none" stroke="#ffd23f" stroke-width="1.6"/><path d="M24 24L39 40H9z" fill="#1fa35c"/><path d="M24 17L36 31H12z" fill="#2fbf71"/><path d="M24 10L33 22H15z" fill="#46d98a"/><rect x="21.5" y="40" width="5" height="4" rx="1" fill="#8d5524"/><polygon class="xm-star" points="24.0,2.2 25.1,5.1 28.2,5.2 25.8,7.2 26.6,10.2 24.0,8.5 21.4,10.2 22.2,7.2 19.8,5.2 22.9,5.1" fill="#ffd23f"/><circle class="xm-b b1" cx="22.5" cy="17.5" r="1.5" fill="#ff5a5f"/><circle class="xm-b b2" cx="27.5" cy="20" r="1.4" fill="#ffd23f"/><circle class="xm-b b3" cx="19" cy="27" r="1.7" fill="#4cc9f0"/><circle class="xm-b b4" cx="28.5" cy="27.5" r="1.7" fill="#f15bb5"/><circle class="xm-b b5" cx="15.5" cy="36" r="1.8" fill="#ff9f1c"/><circle class="xm-b b6" cx="24" cy="33.5" r="1.8" fill="#b388ff"/><circle class="xm-b b2" cx="32.5" cy="36.5" r="1.8" fill="#ff5a5f"/></svg>`;
 const LOGO_STD = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="11" fill="var(--brass)"/><circle cx="19" cy="19" r="8.5" fill="none" stroke="var(--onb)" stroke-width="3"/><path d="M23 23l6 6" stroke="var(--onb)" stroke-width="3.2" stroke-linecap="round"/><path d="M15.2 19.2l2.6 2.6 4.6-5" fill="none" stroke="var(--onb)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1751,7 +1767,7 @@ const DEF = {
   fifty_count: 2, auto_advance: false, exam_mode: false, group_challenge: false, intake_form: [], show_percentage: true, visibility: 'public',
   is_paid: false, price_amount: null, price_currency: 'NGN',
   prize_enabled: false, prize_mode: 'top3', prize_text: { desc: '' },
-  time_decay_enabled: false, negative_marking_mode: 'none', negative_marking_fraction: 0.25, waec_mode: false, access_code_required: false, team_challenge: false, team_names: ['Boys', 'Girls'], essay_media: true, rounding_mode: 'two_dp', channel_gate: false
+  time_decay_enabled: false, negative_marking_mode: 'none', negative_marking_fraction: 0.25, waec_mode: false, access_code_required: false, team_challenge: false, team_names: ['Boys', 'Girls'], essay_media: true, rounding_mode: 'two_dp', channel_gate: false, cgpa_mode: false, grade_scale: DEFAULT_SCALE
 };
 const edQ = id => E.qs.find(x => x.id === id);
 const numOf = q => { let n = 0; for (const x of E.qs) { if (x.type !== 'passage') n++; if (x === q) return x.type === 'passage' ? 'P' : n; } return '?'; };
@@ -1767,7 +1783,7 @@ async function edLoad(id) {
   ]);
   const km = {}; keys.forEach(k => km[k.question_id] = k);
   E.quiz = quiz; E.vis = quiz.visibility; E.deleted = []; E.delSets = []; E.dirty = false;
-  E.sets = sets.map(s => ({ id: s.id, name: s.name, position: s.position, obj_marks: s.obj_marks, time_limit_min: s.time_limit_min, draw_count: s.draw_count ?? null, draw_easy: s.draw_easy ?? null, draw_moderate: s.draw_moderate ?? null, draw_difficult: s.draw_difficult ?? null, target_marks: s.target_marks ?? null }));
+  E.sets = sets.map(s => ({ id: s.id, name: s.name, position: s.position, obj_marks: s.obj_marks, time_limit_min: s.time_limit_min, draw_count: s.draw_count ?? null, draw_easy: s.draw_easy ?? null, draw_moderate: s.draw_moderate ?? null, draw_difficult: s.draw_difficult ?? null, target_marks: s.target_marks ?? null, credit_unit: s.credit_unit ?? 1 }));
   E.qs = qs.map(q => ({
     id: q.id, set_id: q.set_id, parent_id: q.parent_id, type: q.type, body: q.body || '', options: q.options || [], multi: !!q.multi,
     marks: +q.marks, time_limit_sec: q.time_limit_sec == null ? null : +q.time_limit_sec,
@@ -1846,6 +1862,14 @@ function edRenderDetails() {
     </select>
     <div class="hint">This matters when you scale a set to a fixed number of marks. Rounding once at the end avoids small rounding errors adding up across subjects. Rankings always use the exact score.</div>
     ${swRow('d-chgate', 'Ask people to follow the WhatsApp channel before starting', 'Off by default. When on, people see the follow prompt before the instructions.', q.channel_gate)}`)}
+  ${accSec('trophy', 'Result as CGPA', `
+    ${swRow('d-cgpa', 'Show the result as CGPA', 'People see a result slip with a grade, grade points and credit unit for each subject, and a CGPA at the end. The leaderboard ranks by CGPA, then by overall percentage.', q.cgpa_mode)}
+    <div class="lbl" style="margin-top:14px">Grade table</div>
+    <div id="sc-rows">${scaleRowsHtml(scaleOf(q))}</div>
+    <div class="row gap0" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="sc-add">+ Add a grade</button><button class="btn sm ghost" data-act="sc-reset">Reset to A to F (5 points)</button></div>
+    <div class="hint">A subject gets the first grade whose "from %" it reaches. Anything below the lowest row gets the lowest row. Set each subject's credit unit in the Questions tab: open a set and fill in Credit unit. CGPA = total of (grade points x credit unit) divided by total credit units.</div>
+    <button class="btn sm gap0" data-act="cg-recalc">Recalculate all results</button>
+    <div class="hint">Use this after changing the grade table, credit units or marks, so people who already took the quiz get the new result.</div>`)}
   ${accSec('refresh', 'Attempts and behaviour', `
     ${swRow('d-waec', 'WAEC exam mode', 'Each question set is a subject. Objective questions come first, then essay. Results show per subject, out of 100, graded A1 to F9, with no overall total.', q.waec_mode, { reveal: 'sub-waec' })}
     <div class="sub" id="sub-waec" ${q.waec_mode ? '' : 'hidden'}><div class="hint">Open the Questions tab, pick each subject, and set how many marks (out of 100) the objective part carries. The essay part gets the rest. Leave it empty for 40. With no essay questions, objective carries all 100.</div></div>
@@ -2036,7 +2060,8 @@ function edReadDetails() {
     is_paid: c('d-paid'), price_amount: c('d-paid') ? (parseFloat(v('d-price')) || 0) : null, price_currency: v('d-curr'),
     prize_enabled: c('d-prize'), prize_mode: (($('#pz-seg .on') || {}).dataset || {}).v || 'top3', prize_text: { desc: $('#d-ptext') ? $('#d-ptext').value.trim() : '' },
     time_decay_enabled: c('d-decay'), waec_mode: c('d-waec'), access_code_required: c('d-acc'), essay_media: c('d-essaymedia'), team_challenge: c('d-team'), team_names: tnames, negative_marking_mode: negMode, negative_marking_fraction: negMode === 'custom' ? negFrac : 0.25,
-    rounding_mode: v('d-round'), channel_gate: c('d-chgate')
+    rounding_mode: v('d-round'), channel_gate: c('d-chgate'),
+    cgpa_mode: c('d-cgpa'), grade_scale: readScale(c('d-cgpa'))
   };
 }
 async function edSaveDetails(silent) {
@@ -2286,7 +2311,7 @@ async function edSave(manual) {
   try {
     const qid = E.quiz.id;
     E.sets.forEach((s, i) => s.position = i);
-    await db(sb.from('question_sets').upsert(E.sets.map(s => ({ id: s.id, quiz_id: qid, name: (s.name || '').trim() || 'Section', position: s.position, obj_marks: s.obj_marks == null || s.obj_marks === '' ? null : +s.obj_marks, time_limit_min: s.time_limit_min == null || s.time_limit_min === '' ? null : +s.time_limit_min, draw_count: numOrNull(s.draw_count), draw_easy: numOrNull(s.draw_easy), draw_moderate: numOrNull(s.draw_moderate), draw_difficult: numOrNull(s.draw_difficult), target_marks: numOrNull(s.target_marks) }))));
+    await db(sb.from('question_sets').upsert(E.sets.map(s => ({ id: s.id, quiz_id: qid, name: (s.name || '').trim() || 'Section', position: s.position, obj_marks: s.obj_marks == null || s.obj_marks === '' ? null : +s.obj_marks, time_limit_min: s.time_limit_min == null || s.time_limit_min === '' ? null : +s.time_limit_min, draw_count: numOrNull(s.draw_count), draw_easy: numOrNull(s.draw_easy), draw_moderate: numOrNull(s.draw_moderate), draw_difficult: numOrNull(s.draw_difficult), target_marks: numOrNull(s.target_marks), credit_unit: numOrNull(s.credit_unit) || 1 }))));
     if (E.delSets.length) { await db(sb.from('question_sets').delete().in('id', E.delSets)); E.delSets = []; }
     if (E.deleted.length) { await db(sb.from('questions').delete().in('id', E.deleted)); E.deleted = []; }
     const hasImg = h => /<img/i.test(h || '');
@@ -2468,6 +2493,7 @@ const GUIDE = [
  { h: 'Symbols, English sounds and bold', l: ['Keep "Convert" switched on in Bulk import, then type:', '`x^2 gives x squared     H_2O gives H with a small 2     [1/2] gives a fraction', '`**word** gives bold     //word// gives italic', '- Greek: \\alpha \\beta \\gamma \\delta \\epsilon \\theta \\lambda \\mu \\pi \\rho \\sigma \\phi \\omega \\tau, capitals \\Delta \\Sigma \\Omega \\Theta \\Phi \\Pi', '- Maths: \\deg \\pm \\times \\div \\neq \\leq \\geq \\approx \\infty \\sqrt \\rarr \\larr \\eq', '- English sounds: \\ae \\schwa \\sh \\zh \\ng \\eth \\ipai \\ipau \\ipao \\ipaa \\ipae \\wedge \\len \\stress \\tsh \\dzh', '  Example: write /\\ae/ to show the sound in cat, and \\schwa for the first sound in about.'] },
 { h: 'Chemistry equations', l: ['Wrap the equation in \\ce{ } in Bulk import (Convert must be on). Numbers after letters become subscripts, charges become superscripts, and arrows are drawn for you.', '`\\ce{H2SO4 + 2NaOH -> Na2SO4 + 2H2O(l)}', '`\\ce{N2(g) + 3H2(g) <=> 2NH3(g)}', '`\\ce{H+ + OH- -> H2O}', '`\\ce{Cu^2+ + 2e- -> Cu}', '`\\ce{SO4^2- + Ba^2+ -> BaSO4 v}', '`\\ce{CuSO4.5H2O ->[\\Delta] CuSO4 + 5H2O}', '`\\ce{CaCO3 ->[heat][800\\degC] CaO + CO2 ^}', '`\\ce{[Fe(CN)6]^3-  [Cu(NH3)4]^2+}', '- Arrows: -> gives a forward arrow, <=> gives the reversible sign, <- gives a backward arrow. Text in [ ] after an arrow goes above it, and a second [ ] goes below it.', '- Charges: H+ and OH- work directly. For bigger charges write ^ first: Cu^2+, SO4^2-, Fe^3+. Common ones like Cu2+, SO42- and PO43- are also understood.', '- States: write (l), (g), (s) or (aq) after the formula, with or without a space.', '- Leading numbers are coefficients and stay normal size: 2NaOH, 3H2, 1/2O2.', '- Hydrates use a dot: CuSO4.5H2O. Electrons: e-. Precipitate: v. Gas given off: ^ on its own. Heat: \\Delta.', '- Complex ions work in square brackets, for example [Fe(CN)6]^3-.', '- Only text inside \\ce{ } is changed, so ordinary words like CO or NO in a sentence are left alone.'] },
  { h: 'Random questions, difficulty and scaled scores', l: ['Use this so every person gets a different set of questions. It stops cramming and sharing answers, and a retake gets a fresh draw.', '- Give each question a difficulty: Easy, Moderate or Difficult. Students never see it. Bulk import understands Difficulty too.', '- In the Questions tab, open a set and fill in Random draw and score scaling.', '- Questions each person gets: for example 10 out of 20. Leave it empty to give everyone every question.', '- Mix by difficulty: for example 4 easy, 5 moderate, 3 difficult. The app draws that mix at random for each attempt.', '- This set is worth: type the marks you want the set to count for, for example 50. A score is marks earned divided by the marks of the questions that person got, times 50.', '- Example: the questions someone got add up to 46 marks and they scored 43. Their score is 43 / 46 x 50 = 46.7, shown as 47 when rounding to a whole number.', '- In Details, Score display and prompts, choose to round once at the end, keep two decimals, or round each subject. Negative marking is applied before scaling.'] },
+ { h: 'Showing results as CGPA', l: ['Turn this on when you want results that look like a school result slip instead of a plain percentage.', '- In Details, open Result as CGPA and switch it on.', '- Edit the grade table. Each row is a grade, the percentage it starts from, and its grade points. Example: A from 80 = 5 points, B from 70 = 4, C from 60 = 3, D from 50 = 2, E from 40 = 1, F from 0 = 0.', '- In the Questions tab, open each set (subject) and give it a Credit unit.', '- A subject percentage becomes a grade and points. CGPA = total of (grade points x credit unit) divided by total credit units.', '- People see the course breakdown and their CGPA when they submit, and the same slip when they check a result code.', '- The leaderboard ranks by CGPA. If two people have the same CGPA, the higher overall percentage ranks first, then the faster time.', '- After you change the grade table or credit units, tap Recalculate all results so earlier attempts update.'] },
  { h: 'Fixing marking and result codes', l: ['- Fill-in questions: Smart marking forgives capitals, punctuation and small typos. Choose Smart with longer answers, or Strict, on each question.', '- Open Review on any attempt as the quiz owner. Under each question you can set any mark, or tap Mark correct.', '- On a fill-in question, Accept this answer for everyone adds the answer and corrects every person who wrote it.', '- Every attempt gets a result code of 10 digits. Anyone can check that result at Check a result on the home page, on any phone, without signing in.', '- After a result is shown you also see your rank in the quiz and your overall rank across quizzes.'] },
  { h: 'Tips', l: ['- Check the answers shown after Read questions. Anything marked "Answer?" still needs one.', '- Preview the quiz before publishing, especially timed ones.', '- Use sign-in (not guest) for quizzes that decide rankings or prizes.', '- Keep quick drills short, for example 5 questions in 30 seconds.'] },
  { a: 'admin', h: 'Admin tools', l: ['- Users: rename, change role, suspend or restore accounts. Suspended users can browse but cannot take or create quizzes.', '- Quizzes: feature on Home, unpublish, or delete any quiz. Attempts and payments are listed under their own tabs.', '- Paystack settings (payment keys) are saved by admins.'] }
@@ -3007,7 +3033,7 @@ async function duplicateQuiz(src) {
   const [sets, qs, keys] = await Promise.all([
     db(sb.from('question_sets').select('*').eq('quiz_id', id).order('position')), db(sb.from('questions').select('*').eq('quiz_id', id).order('position')), db(sb.from('question_keys').select('*').eq('quiz_id', id))]);
   const sm = {}, qm = {}; sets.forEach(s => sm[s.id] = uid()); qs.forEach(x => qm[x.id] = uid());
-  if (sets.length) await db(sb.from('question_sets').insert(sets.map(s => ({ id: sm[s.id], quiz_id: copy.id, name: s.name, position: s.position, obj_marks: s.obj_marks ?? null, time_limit_min: s.time_limit_min ?? null, draw_count: s.draw_count ?? null, draw_easy: s.draw_easy ?? null, draw_moderate: s.draw_moderate ?? null, draw_difficult: s.draw_difficult ?? null, target_marks: s.target_marks ?? null }))));
+  if (sets.length) await db(sb.from('question_sets').insert(sets.map(s => ({ id: sm[s.id], quiz_id: copy.id, name: s.name, position: s.position, credit_unit: s.credit_unit ?? 1, obj_marks: s.obj_marks ?? null, time_limit_min: s.time_limit_min ?? null, draw_count: s.draw_count ?? null, draw_easy: s.draw_easy ?? null, draw_moderate: s.draw_moderate ?? null, draw_difficult: s.draw_difficult ?? null, target_marks: s.target_marks ?? null }))));
   const mk = x => ({ id: qm[x.id], quiz_id: copy.id, set_id: x.set_id ? sm[x.set_id] : null, parent_id: x.parent_id ? qm[x.parent_id] : null, position: x.position, type: x.type, body: x.body, options: x.options, multi: x.multi, multi_count: x.multi_count || 1, marks: x.marks, difficulty: x.difficulty || 'moderate', match_mode: x.match_mode || 'smart' });
   const par = qs.filter(x => !x.parent_id).map(mk), kid = qs.filter(x => x.parent_id).map(mk);
   for (let i = 0; i < par.length; i += 100) await db(sb.from('questions').insert(par.slice(i, i + 100)));
@@ -3085,6 +3111,7 @@ function lbRender() {
   if (!d.visible) return emptyBox('lock', 'Results are not available now', Q.quiz && Q.quiz.release_mode === 'scheduled' && Q.quiz.release_at ? `They open on ${fmtDT(Q.quiz.release_at)}.` : 'Check back later — the creator has not released results yet.');
   if (!d.rows.length) return '<div class="hint">No completed attempts yet. Be the first on the board.</div>';
 
+  const cg = !!d.cgpa_mode;
   const subs = [];
   d.rows.forEach(r => (r.subjects || []).forEach(s => {
     if (!subs.find(x => x.set_id === s.set_id)) subs.push({ set_id:s.set_id, name:s.name });
@@ -3092,10 +3119,12 @@ function lbRender() {
   const initials = n => (n || '?').trim().split(/\s+/).slice(0,2).map(x => x[0]).join('').toUpperCase();
   const percent = (score,total) => total > 0 ? score/total*100 : 0;
   const fig = (score,total) => pctView ? pctSmart(percent(score,total)) + '%' : num(score);
+  const cgOn = r => cg && LB.mode === 'all' && r.cgpa != null;
+  const figRow = r => cgOn(r) ? r.cgpa.toFixed(2) : fig(r.score, r.total);
 
   let rows;
   if (LB.mode === 'all') {
-    rows = d.rows.map(r => ({rank:r.rank,name:r.name,dept:r.dept||'',score:+r.score,total:+r.total,pct:percent(+r.score,+r.total),me:r.me,time:r.time,pass:r.passed,subjects:r.subjects||[]}));
+    rows = d.rows.map(r => ({rank:r.rank,name:r.name,dept:r.dept||'',score:+r.score,total:+r.total,pct:percent(+r.score,+r.total),cgpa:r.cgpa != null ? +r.cgpa : null,me:r.me,time:r.time,pass:r.passed,subjects:r.subjects||[]}));
   } else {
     rows = d.rows.map(r => {
       const x = (r.subjects || []).find(z => z.set_id === LB.mode);
@@ -3104,7 +3133,7 @@ function lbRender() {
       .sort((a,b)=>b.pct-a.pct || (a.time||1e9)-(b.time||1e9))
       .map((r,i,arr)=>Object.assign(r,{rank:1+arr.filter(x=>x.pct>r.pct).length}));
   }
-  if (LB.dept) { rows = rows.filter(r => r.dept === LB.dept); rows.forEach(r => { r.rank = 1 + rows.filter(x => x.pct > r.pct).length; }); }
+  if (LB.dept) { rows = rows.filter(r => r.dept === LB.dept); rows.forEach(r => { r.rank = 1 + rows.filter(x => (cg && LB.mode === 'all') ? ((x.cgpa ?? -1) > (r.cgpa ?? -1) || ((x.cgpa ?? -1) === (r.cgpa ?? -1) && x.pct > r.pct)) : x.pct > r.pct).length; }); }
   if (LB.search) rows = rows.filter(r => (r.name || '').toLowerCase().includes(LB.search));
   if (!rows.length) return '<div class="hint">No one matches that search.</div>';
 
@@ -3121,7 +3150,7 @@ function lbRender() {
   const passedCount = overallStatsRows.filter(r=>r.passed).length;
   const failedCount = overallStatsRows.length - passedCount;
   const tabs = subs.length > 1 ? `<div class="qb-lb-tabs">${[['all','Overall'],...subs.map(s=>[s.set_id,s.name])].map(([m,n])=>`<button class="qb-lb-tab ${LB.mode===m?'on':''}" data-act="lb-mode" data-m="${esc(m)}">${esc(n)}</button>`).join('')}</div>` : '';
-  const toggle = `<div class="qb-lb-tools"><span>Ranked by ${LB.mode==='all'?'overall performance':'subject performance'}</span><div class="qb-lb-seg"><button class="${pctView?'':'on'}" data-act="lb-view" data-v="score">Score</button><button class="${pctView?'on':''}" data-act="lb-view" data-v="pct">%</button></div></div>`;
+  const toggle = cg && LB.mode === 'all' ? `<div class="qb-lb-tools"><span>Ranked by CGPA, then overall percentage</span></div>` : `<div class="qb-lb-tools"><span>Ranked by ${LB.mode==='all'?'overall performance':'subject performance'}</span><div class="qb-lb-seg"><button class="${pctView?'':'on'}" data-act="lb-view" data-v="score">Score</button><button class="${pctView?'on':''}" data-act="lb-view" data-v="pct">%</button></div></div>`;
 
   const podiumRows = rows.slice(0,3);
   const podium = podiumRows.length ? `<section class="qb-lb-podium-card">
@@ -3135,14 +3164,14 @@ function lbRender() {
         <div class="qb-lb-place">${r.rank===1?'1ST':r.rank===2?'2ND':'3RD'}</div>
         <div class="qb-lb-name" title="${esc(r.name)}">${esc(r.name)}</div>${r.dept ? `<div class="qb-lb-sub">${esc(r.dept)}</div>` : ''}
         ${r.me?'<span class="qb-lb-you">YOU</span>':''}
-        <div class="qb-lb-score">${fig(r.score,r.total)}</div>
+        <div class="qb-lb-score">${figRow(r)}</div>
         <div class="qb-lb-sub">${pctSmart(r.pct)}% · ${r.time?fmtDur(r.time):'—'}</div>
       </div>`;
     }).join('')}</div>
   </section>` : '';
 
   const position = rows.find(r=>r.me);
-  const positionCard = position ? `<div class="qb-lb-position"><div><span>YOUR POSITION</span><b>#${position.rank} · ${esc(position.name)}</b></div><strong>${num(position.score)} <small>${pctSmart(position.pct)}%</small></strong></div>` : '';
+  const positionCard = position ? `<div class="qb-lb-position"><div><span>YOUR POSITION</span><b>#${position.rank} · ${esc(position.name)}</b></div><strong>${cgOn(position) ? position.cgpa.toFixed(2) + ' CGPA' : num(position.score)} <small>${pctSmart(position.pct)}%</small></strong></div>` : '';
 
   const rest = rows.map((r,i)=>{
     const rank=r.rank||i+1, bar=Math.max(0,Math.min(100,r.pct));
@@ -3153,7 +3182,7 @@ function lbRender() {
         <div class="qb-lb-row-name">${esc(r.name)}${r.me?' <span class="qb-lb-you">YOU</span>':''}${r.dept ? ` <span class="badge">${esc(r.dept)}</span>` : ''}</div>
         <div class="qb-lb-meta"><b>${pctSmart(r.pct)}%</b><i><em style="width:${bar}%"></em></i><span>${r.time?fmtDur(r.time):'—'}</span>${LB.mode==='all'&&r.subjects.length?`<span>${r.subjects.length} subjects</span>`:''}</div>
       </div>
-      <div class="qb-lb-row-score"><b>${fig(r.score,r.total)}</b><small>${r.pass===true?'PASSED':r.pass===false?'FAILED':LB.mode==='all'?'SCORE':'SCORE'}</small></div>
+      <div class="qb-lb-row-score"><b>${figRow(r)}</b><small>${cgOn(r) ? 'CGPA' : r.pass===true?'PASSED':r.pass===false?'FAILED':LB.mode==='all'?'SCORE':'SCORE'}</small></div>
     </div>`;
   }).join('');
 
@@ -3909,7 +3938,9 @@ function resultScreen(d) {
     return;
   }
   if (q.waec_mode && !d.preview) { RES.d = d; waecResult(d); return; }
-  const pct = +r.percentage, main = q.show_percentage ? pct2(pct) + '%' : num(r.score), sub = q.show_percentage ? `${num(r.score)} / ${num(r.total)}` : `out of ${num(r.total)}`;
+  const cgOn = !!(q.cgpa_mode && r.cgpa != null), maxPts = Math.max(0, ...scaleOf(q).map(x => +x.points || 0)) || 5, pct = +r.percentage,
+    main = cgOn ? (+r.cgpa).toFixed(2) : (q.show_percentage ? pct2(pct) + '%' : num(r.score)),
+    sub = cgOn ? `CGPA out of ${maxPts.toFixed(2)}` : (q.show_percentage ? `${num(r.score)} / ${num(r.total)}` : `out of ${num(r.total)}`);
   const quote = pickQuote(q, pct), subs = r.subject_scores || [];
   const canRev = q.show_answers || mgr || d.preview;
   const cnt = r.question_count != null && +r.question_count > 0, rk = s.rank, code = att.result_code;
@@ -3925,7 +3956,8 @@ function resultScreen(d) {
     ${rk ? `<div class="rk-card"><div class="rk-n">#${rk.position}</div><div class="grow"><b>Your rank in this quiz</b><div class="xs mut">out of ${rk.participants} participant${rk.participants === 1 ? '' : 's'} · top ${rk.top_percent}%</div></div></div>` : ''}
     ${d.preview ? '' : '<div id="gr-card"></div>'}
     ${code && !d.preview ? `<div class="code-card"><div class="grow"><div class="xs mut">Result code</div><b class="code-v">${esc(String(code).replace(/(\d{4})(?=\d)/g, '$1 '))}</b></div><button class="btn sm" data-act="copy" data-v="${esc(code)}">${ic('copy', 14)} Copy</button></div><div class="hint">Anyone can check this result with the code on any phone at <a class="link" href="#/check">Check a result</a>.</div>` : ''}
-    ${subs.length > 1 ? `<div class="card gap"><div class="b">By subject</div>${subs.map(x => { const p = x.total > 0 ? x.score / x.total * 100 : 0; return `<div class="gap0"><div class="row between sm"><span>${esc(x.name)}</span><span class="b">${num(x.score)} / ${num(x.total)}${q.show_percentage ? ` (${pct2(p)}%)` : ''}</span></div><div class="bar" style="margin-top:5px"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div></div>`; }).join('')}<div class="row between gap0 b" style="border-top:1px solid var(--line);padding-top:10px"><span>Aggregate</span><span class="brass">${num(r.score)} / ${num(r.total)}</span></div></div>` : ''}
+    ${cgOn ? cgpaSlip({ grades: Array.isArray(r.grades) ? r.grades : [], cgpa: r.cgpa, percentage: r.percentage, scale: scaleOf(q) }) : ''}
+    ${!cgOn && subs.length > 1 ? `<div class="card gap"><div class="b">By subject</div>${subs.map(x => { const p = x.total > 0 ? x.score / x.total * 100 : 0; return `<div class="gap0"><div class="row between sm"><span>${esc(x.name)}</span><span class="b">${num(x.score)} / ${num(x.total)}${q.show_percentage ? ` (${pct2(p)}%)` : ''}</span></div><div class="bar" style="margin-top:5px"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div></div>`; }).join('')}<div class="row between gap0 b" style="border-top:1px solid var(--line);padding-top:10px"><span>Aggregate</span><span class="brass">${num(r.score)} / ${num(r.total)}</span></div></div>` : ''}
     ${!d.preview && r.passed && q.prize_enabled ? `<div class="card gap" id="pz-card"><div class="b">${ic('zap', 16)} ${esc((q.prize_text && q.prize_text.desc) || 'Prize')}</div><div class="sm mut gap0">${q.prize_mode === 'passmark' ? 'Everyone who passes qualifies. ' : 'Only the top 3 win. '}Submit your bank details to claim it if you win.</div><button class="btn brass sm gap" data-act="pz-open" data-aid="${esc(att.id)}">Claim prize</button></div>` : ''}
     <div class="col gap">
       ${canRev ? `<button class="btn block" data-act="${d.preview ? 'pv-review' : 'res-review'}" data-id="${esc(att.id)}">${ic('eye', 18)} Review answers</button>` : ''}
@@ -4253,7 +4285,7 @@ async function vOwnerResults([qid], query, tok) {
   OR.rows = atts.map(a => {
     const r = Array.isArray(a.attempt_results) ? a.attempt_results[0] : a.attempt_results;
     const expired = a.status === 'ongoing' && new Date(a.expires_at) < now;
-    return { id: a.id, code: a.result_code, user_id: a.user_id, name: a.display_name, guest: a.is_guest, status: a.status, expired, reason: a.submit_reason || '', score: r ? +r.score : null, total: r ? +r.total : null, pct: r ? +r.percentage : null, passed: r ? r.passed : null, time: r ? r.time_taken_sec : null, started: a.started_at, submitted: a.submitted_at, cheats: (a.cheat_log || []).filter(c => c.n).length, cheatLog: a.cheat_log || [], intake: a.intake || {}, subs: r ? (r.subject_scores || []) : [], pending: r ? r.pending_review : false, no: a.attempt_no };
+    return { id: a.id, code: a.result_code, cgpa: r ? r.cgpa : null, user_id: a.user_id, name: a.display_name, guest: a.is_guest, status: a.status, expired, reason: a.submit_reason || '', score: r ? +r.score : null, total: r ? +r.total : null, pct: r ? +r.percentage : null, passed: r ? r.passed : null, time: r ? r.time_taken_sec : null, started: a.started_at, submitted: a.submitted_at, cheats: (a.cheat_log || []).filter(c => c.n).length, cheatLog: a.cheat_log || [], intake: a.intake || {}, subs: r ? (r.subject_scores || []) : [], pending: r ? r.pending_review : false, no: a.attempt_no };
   });
   await qb2PickAdjustRows(qid, OR.rows, quiz);
   OR.rows.sort((a, b) => { const fa = a.score != null, fb = b.score != null; if (fa !== fb) return fa ? -1 : 1; return (b.score || 0) - (a.score || 0) || (a.time || 1e9) - (b.time || 1e9); });
@@ -4290,6 +4322,7 @@ ACT['or-info'] = el => {
   const ik = Object.entries(r.intake || {});
   openSheet(`<h3 class="h2">@${esc(r.name)}</h3><div class="sm mut">Attempt ${r.no} · started ${fmtDT(r.started)}${r.submitted ? ' · submitted ' + fmtDT(r.submitted) : ''}</div>
     <div class="row wrapf gap0" style="gap:6px"><span class="badge">${statusLbl(r)}</span>${r.reason ? `<span class="badge">${esc(r.reason.replace(/^anticheat:/, 'Anti-cheat: '))}</span>` : ''}</div>
+    ${r.cgpa != null ? `<div class="sm gap0">CGPA: <b>${(+r.cgpa).toFixed(2)}</b></div>` : ''}
     ${r.code ? `<div class="sm gap0">Result code: <b class="kbd">${esc(r.code)}</b></div>` : ''}
     ${r.subs.length ? `<div class="card tight gap">${r.subs.map(s => `<div class="row between sm"><span>${esc(s.name)}</span><b>${num(s.score)} / ${num(s.total)}</b></div>`).join('')}</div>` : ''}
     ${ik.length ? `<div class="b gap">Their answers to your form</div>${ik.map(([k, v]) => `<div class="sm gap0"><span class="mut">${esc(k)}</span><br><b>${esc(v || '-')}</b></div>`).join('')}` : ''}
@@ -5012,7 +5045,9 @@ function edDrawBox(s) {
     <div class="hint" id="set-drawhint"></div>
     <label class="lbl" for="set-target">This set is worth (marks)</label>
     <input class="inp" id="set-target" data-inp="settarget" type="number" inputmode="decimal" min="0" step="0.5" value="${s.target_marks ?? ''}" placeholder="Empty = no scaling">
-    <div class="hint" id="set-targethint"></div></div>`;
+    <div class="hint" id="set-targethint"></div>
+    <label class="lbl" for="set-credit">Credit unit (used when the result is shown as CGPA)</label>
+    <input class="inp" id="set-credit" data-inp="setcredit" type="number" inputmode="decimal" min="0.5" step="0.5" value="${s.credit_unit ?? 1}"></div>`;
 }
 function edDrawRefresh() {
   const s = E.sets.find(x => x.id === E.active); if (!s) return;
@@ -5080,13 +5115,15 @@ async function vCheck([code], query, tok) {
   else if (d.status === 'ongoing') out = `<div class="card gap"><b>${esc(d.quiz_title)}</b><div class="sm mut">This attempt by ${esc(d.name)} has not been submitted yet.</div></div>`;
   else if (!d.visible || !d.result) out = `<div class="card gap"><b>${esc(d.quiz_title)}</b><div class="sm mut">${esc(d.name)} submitted this quiz, but the creator has not released the results yet.</div></div>`;
   else {
-    const r = d.result, pct = +r.percentage, main = d.show_percentage ? pct2(pct) + '%' : num(r.score), sub = d.show_percentage ? `${num(r.score)} / ${num(r.total)}` : `out of ${num(r.total)}`, rk = d.rank;
+    const r = d.result, pct = +r.percentage, cgOn = !!(d.cgpa_mode && r.cgpa != null), mx = Math.max(0, ...(d.grade_scale || DEFAULT_SCALE).map(x => +x.points || 0)) || 5,
+      main = cgOn ? (+r.cgpa).toFixed(2) : (d.show_percentage ? pct2(pct) + '%' : num(r.score)), sub = cgOn ? `CGPA out of ${mx.toFixed(2)}` : (d.show_percentage ? `${num(r.score)} / ${num(r.total)}` : `out of ${num(r.total)}`), rk = d.rank;
     out = `<div class="card gap center"><div class="xs mut">${esc(d.quiz_title)}</div><div class="b" style="font-size:17px">${esc(d.name)}</div>
       <div class="seal gap"><div><b>${esc(main)}</b><span>${esc(sub)}</span></div></div>
       <span class="badge ${r.passed ? 'ok' : 'bad'}">${r.passed ? 'Passed' : 'Not passed'} · pass mark ${d.pass_mark}%</span>
       ${r.pending_review ? '<div class="sm warnc gap0">Some essay answers are still waiting to be marked.</div>' : ''}</div>
       <div class="stats cnt gap0" style="margin-top:12px"><div class="stat"><b>${+r.correct}</b><span>Correct</span></div><div class="stat"><b>${+r.wrong}</b><span>Failed</span></div><div class="stat"><b>${+r.skipped}</b><span>Skipped</span></div></div>
       ${rk ? `<div class="rk-card"><div class="rk-n">#${rk.position}</div><div class="grow"><b>Rank in this quiz</b><div class="xs mut">out of ${rk.participants} participant${rk.participants === 1 ? '' : 's'} · top ${rk.top_percent}%</div></div></div>` : ''}
+      ${cgOn ? cgpaSlip({ grades: r.grades || [], cgpa: r.cgpa, percentage: r.percentage, scale: d.grade_scale || DEFAULT_SCALE }) : ''}
       <div class="xs mut center gap0">${r.time_taken_sec != null ? 'Time used ' + fmtDur(r.time_taken_sec) + ' · ' : ''}${d.submitted_at ? fmtDT(d.submitted_at) : ''}</div>`;
   }
   shell(form(code) + out); bind();
@@ -5166,6 +5203,54 @@ function paintDrawFact(q) {
 /* ---------- Christmas ---------- */
 const xmasBanner = () => XMAS ? `<div class="xm-banner">${XMAS_LOGO}<div class="grow"><b>Merry Christmas from QuizBuilt!</b><div class="sm mut">Wishing you joy, rest and top scores this season.</div></div><button class="iconbtn" data-act="xmas-off" aria-label="Turn off the festive theme" title="Turn off the festive theme">&times;</button></div>` : '';
 ACT['xmas-off'] = () => { try { localStorage.setItem('qb_xmas', '0'); } catch (e) { } document.documentElement.classList.remove('xmas'); location.reload(); };
+
+
+/* ============================================================
+   v2.3: CGPA
+   ============================================================ */
+const scaleOf = q => (q && Array.isArray(q.grade_scale) && q.grade_scale.length) ? q.grade_scale : DEFAULT_SCALE;
+function scaleRowsHtml(scale) {
+  return scale.map((x, i) => `<div class="sc-row" data-i="${i}"><input class="inp sc-g" maxlength="3" value="${esc(x.grade)}" aria-label="Grade"><span class="xs mut">from</span><input class="inp sc-m" type="number" inputmode="decimal" step="any" value="${esc(x.min)}" aria-label="From percent"><span class="xs mut">% =</span><input class="inp sc-p" type="number" inputmode="decimal" step="any" value="${esc(x.points)}" aria-label="Grade points"><span class="xs mut">pts</span><button class="iconbtn" data-act="sc-del" data-i="${i}" aria-label="Remove this grade">&times;</button></div>`).join('');
+}
+function readScaleRows() {
+  return $$('#sc-rows .sc-row').map(r => ({ grade: ($('.sc-g', r).value || '').trim().toUpperCase(), min: parseFloat($('.sc-m', r).value), points: parseFloat($('.sc-p', r).value) }));
+}
+function readScale(on) {
+  const rows = readScaleRows();
+  if (on) {
+    if (!rows.length) throw new Error('Add at least one grade to the grade table');
+    if (rows.some(x => !x.grade || isNaN(x.min) || isNaN(x.points) || x.points < 0)) throw new Error('Fill in the grade, the from % and the points on every row of the grade table');
+  }
+  const ok = rows.filter(x => x.grade && !isNaN(x.min) && !isNaN(x.points) && x.points >= 0).sort((a, b) => b.min - a.min);
+  return ok.length ? ok : DEFAULT_SCALE;
+}
+function scaleRepaint(rows) { const box = $('#sc-rows'); if (box) box.innerHTML = scaleRowsHtml(rows); }
+ACT['sc-add'] = () => { const rows = readScaleRows(); rows.push({ grade: '', min: '', points: '' }); scaleRepaint(rows); };
+ACT['sc-del'] = el => { const rows = readScaleRows(); rows.splice(+el.dataset.i, 1); scaleRepaint(rows); };
+ACT['sc-reset'] = () => scaleRepaint(DEFAULT_SCALE);
+ACT['cg-recalc'] = async btn => {
+  if (!E.quiz) return toast('Save the quiz first', 'bad');
+  if (!await ask({ title: 'Recalculate all results?', text: 'This saves your settings and recalculates the result of everyone who already took this quiz.', ok: 'Recalculate' })) return;
+  busy(btn, true);
+  try {
+    if (!await edSaveDetails(true)) return;
+    try { if (E.dirty) await edSave(); } catch (e) { }
+    const n = await rpc('recompute_quiz_results', { p_quiz_id: E.quiz.id });
+    toast(`${n} result${n === 1 ? '' : 's'} updated`, 'ok');
+  } catch (e) { toast(cleanErr(e), 'bad'); } finally { busy(btn, false); }
+};
+INP.setcredit = el => { const s = E.sets.find(x => x.id === E.active); if (!s) return; const v = parseFloat(el.value); s.credit_unit = v > 0 ? v : 1; edDirty(); };
+
+function cgpaSlip(o) {
+  const gr = o.grades || [], sc = (o.scale || DEFAULT_SCALE).slice().sort((a, b) => b.min - a.min);
+  const tc = gr.reduce((a, x) => a + (+x.credit || 0), 0), qp = gr.reduce((a, x) => a + (+x.points || 0) * (+x.credit || 0), 0);
+  const rows = gr.map(x => `<tr><td title="${esc(x.name)}">${esc(x.name)}</td><td class="r">${num(x.score)}/${num(x.total)}</td><td class="r">${pct2(+x.percent)}%</td><td class="r"><b>${esc(x.grade)}</b></td><td class="r">${num(x.points)}</td><td class="r">${num(x.credit)}</td></tr>`).join('');
+  const legend = sc.map((x, i) => i === sc.length - 1 && i > 0 ? `${esc(x.grade)} below ${num(sc[i - 1].min)}% = ${num(x.points)}` : `${esc(x.grade)} ${num(x.min)}%+ = ${num(x.points)}`).join(' · ');
+  return `<div class="card gap"><div class="b">Result slip</div>
+    <div class="cg-wrap"><table class="cg"><thead><tr><th>Course</th><th class="r">Score</th><th class="r">%</th><th class="r">Grade</th><th class="r">GP</th><th class="r">CU</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">Totals: quality points and credit units</td><td class="r">${num(qp)}</td><td class="r">${num(tc)}</td></tr></tfoot></table></div>
+    <div class="row between gap0" style="border-top:1px solid var(--line);padding-top:12px;align-items:flex-end"><div><div class="xs mut">CGPA</div><div class="cg-big">${(+o.cgpa).toFixed(2)}</div></div><div style="text-align:right"><div class="xs mut">Overall percentage</div><div class="b">${pct2(+o.percentage)}%</div></div></div>
+    <div class="hint">GP = grade points, CU = credit unit. CGPA = quality points (GP x CU) divided by total credit units.<br>${legend}</div></div>`;
+}
 
 async function boot() {
   let th = 'dark'; try { th = localStorage.getItem('qb_theme') || 'dark'; } catch (e) { }
