@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#06120E">
-<script>(function(){var d=new Date(),on=(d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6);try{var f=localStorage.getItem('qb_xmas');if(f==='0')on=false;else if(f==='1')on=true;}catch(e){}window.__xmas=on;if(on)document.documentElement.className+=' xmas';})();</script>
+<script>(function(){var d=new Date(),on=(d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6);try{var m=/[?&]xmas=([01])/.exec(location.search);if(m)localStorage.setItem('qb_xmas_t',m[1]);var f=localStorage.getItem('qb_xmas_t');if(f==='0')on=false;else if(f==='1')on=true;}catch(e){}window.__xmas=on;if(on)document.documentElement.className+=' xmas';})();</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -1706,6 +1706,7 @@ async function vMe([tab], q, tok) {
   } else {
     body.innerHTML = `<div class="card"><div class="b">${ic('palette', 16)} Appearance</div><div class="seg gap0"><button class="${document.documentElement.dataset.theme === 'dark' ? 'on' : ''}" data-act="settheme" data-t="dark">Dark</button><button class="${document.documentElement.dataset.theme === 'light' ? 'on' : ''}" data-act="settheme" data-t="light">Light</button></div>
         <div class="lbl">Colour theme</div><div class="swatches">${Object.entries(ACCENTS).map(([k, v]) => `<button class="swatch ${document.documentElement.dataset.accent === k ? 'on' : ''}" data-act="setaccent" data-a="${k}" style="--c1:${v[1]};--c2:${v[2]}"><i></i>${v[0]}</button>`).join('')}</div></div>
+      <div class="card"><div class="b">Festive theme</div><div class="hint">Christmas lights, snow and the festive logo.</div><button class="btn block gap0" data-act="xmas-toggle">${window.__xmas ? 'Turn festive theme off' : 'Turn festive theme on'}</button></div>
       <div class="card"><div class="b">Username</div><div class="hint">${isAdmin() ? 'Admins can use any username.' : "3–20 letters, numbers, dot or underscore. This is the name others see."}</div>
         <input class="inp gap0" id="m-un" value="${esc(me.username)}" maxlength="30"><button class="btn block gap" data-act="saveun">Save username</button></div>
       <div class="card"><div class="b">Password</div><div class="hint">Change the password you sign in with.</div>
@@ -2177,7 +2178,7 @@ function qCard(q) {
     } else if (q.type === 'tf') {
       inner += `<div class="seg gap" data-q="${q.id}"><button data-act="tf-set" data-q="${q.id}" data-v="T" class="${q.correct[0] === 'T' ? 'on' : ''}">True is correct</button><button data-act="tf-set" data-q="${q.id}" data-v="F" class="${q.correct[0] === 'F' ? 'on' : ''}">False is correct</button></div>`;
     } else if (q.type === 'fib') {
-      inner += `<label class="lbl">Accepted answers</label><div class="hint" style="margin-top:0">Add every wording that should count. Capital letters, punctuation and small typos are forgiven in Smart marking.</div><select class="inp gap0" data-chg="q-match" data-q="${q.id}"><option value="smart" ${(q.match_mode || 'smart') === 'smart' ? 'selected' : ''}>Smart marking (recommended)</option><option value="contains" ${q.match_mode === 'contains' ? 'selected' : ''}>Smart, and accept longer answers that contain it</option><option value="exact" ${q.match_mode === 'exact' ? 'selected' : ''}>Strict: wording must match (capitals ignored)</option></select>`;
+      inner += `<label class="lbl">Accepted answers</label><div class="hint" style="margin-top:0">Add every wording that should count. Capital letters, punctuation, spacing, word order and small typos are forgiven in Smart marking. Answers that are close in spelling or meaning count as correct.</div><select class="inp gap0" data-chg="q-match" data-q="${q.id}"><option value="smart" ${(q.match_mode || 'smart') === 'smart' ? 'selected' : ''}>Smart marking (recommended)</option><option value="contains" ${q.match_mode === 'contains' ? 'selected' : ''}>Smart, and accept longer answers that contain it</option><option value="exact" ${q.match_mode === 'exact' ? 'selected' : ''}>Strict: wording must match (capitals ignored)</option></select>`;
       inner += (q.correct.length ? q.correct : ['']).map((a, i) => `<div class="row gap0"><input class="inp" data-qa="${i}" data-q="${q.id}" value="${esc(a)}" placeholder="Correct answer"><button class="iconbtn" data-act="fib-del" data-q="${q.id}" data-i="${i}" aria-label="Remove">${ic('x', 15)}</button></div>`).join('');
       inner += `<button class="btn sm gap0" data-act="fib-add" data-q="${q.id}">${ic('plus', 14)} Add another accepted answer</button>`;
     } else if (q.type === 'essay') {
@@ -3125,6 +3126,16 @@ function lbRender() {
   let rows;
   if (LB.mode === 'all') {
     rows = d.rows.map(r => ({rank:r.rank,name:r.name,dept:r.dept||'',score:+r.score,total:+r.total,pct:percent(+r.score,+r.total),cgpa:r.cgpa != null ? +r.cgpa : null,me:r.me,time:r.time,pass:r.passed,subjects:r.subjects||[]}));
+    // The server can return some rows without a rank (they landed at the bottom). Sort here so the board is always in order.
+    rows.forEach((r, i) => { r._i = i; });
+    rows.sort((a, b) => {
+      if (cg && ((a.cgpa ?? -1) !== (b.cgpa ?? -1))) return (b.cgpa ?? -1) - (a.cgpa ?? -1);
+      if (Math.abs(a.pct - b.pct) > 1e-9) return b.pct - a.pct;
+      const ta = a.time || 1e9, tb = b.time || 1e9;
+      if (ta !== tb) return ta - tb;
+      return a._i - b._i;
+    });
+    rows.forEach((r, i) => { r.rank = i + 1; });
   } else {
     rows = d.rows.map(r => {
       const x = (r.subjects || []).find(z => z.set_id === LB.mode);
@@ -5201,8 +5212,9 @@ function paintDrawFact(q) {
 }
 
 /* ---------- Christmas ---------- */
-const xmasBanner = () => XMAS ? `<div class="xm-banner">${XMAS_LOGO}<div class="grow"><b>Merry Christmas from QuizBuilt!</b><div class="sm mut">Wishing you joy, rest and top scores this season.</div></div><button class="iconbtn" data-act="xmas-off" aria-label="Turn off the festive theme" title="Turn off the festive theme">&times;</button></div>` : '';
-ACT['xmas-off'] = () => { try { localStorage.setItem('qb_xmas', '0'); } catch (e) { } document.documentElement.classList.remove('xmas'); location.reload(); };
+const xmasBanner = () => (XMAS && (() => { try { return localStorage.getItem('qb_xmas_b') !== '0'; } catch (e) { return true; } })()) ? `<div class="xm-banner">${XMAS_LOGO}<div class="grow"><b>Merry Christmas from QuizBuilt!</b><div class="sm mut">Wishing you joy, rest and top scores this season.</div></div><button class="iconbtn" data-act="xmas-off" aria-label="Hide this banner" title="Hide this banner">&times;</button></div>` : '';
+ACT['xmas-off'] = el => { try { localStorage.setItem('qb_xmas_b', '0'); } catch (e) { } const b = el && el.closest ? el.closest('.xm-banner') : null; if (b) b.remove(); };
+ACT['xmas-toggle'] = () => { let on = !!window.__xmas; try { localStorage.setItem('qb_xmas_t', on ? '0' : '1'); if (!on) localStorage.removeItem('qb_xmas_b'); } catch (e) { } location.reload(); };
 
 
 /* ============================================================
