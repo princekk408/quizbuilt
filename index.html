@@ -1321,7 +1321,7 @@ const ROUTES = [
   [/^\/me(?:\/(quizzes|attempts|settings))?$/, vMe],
   [/^\/create$/, vEditor], [/^\/edit\/([\w-]+)(?:\/(details|questions|publish))?$/, vEditor],
   [/^\/(?:quiz|q)\/([\w-]+)$/, vQuiz],
-  [/^\/leaderboard\/([\w-]+)$/, vLeaderboardFull], [/^\/global-leaderboard$/, vGlobalLeaderboard], [/^\/attempts\/([\w-]+)$/, vAttemptsFull],
+  [/^\/leaderboard\/([\w-]+)$/, vLeaderboardFull], [/^\/global-leaderboard$/, vGlobalLeaderboard], [/^\/tw(?:\/([\w-]+))?$/, vTW], [/^\/attempts\/([\w-]+)$/, vAttemptsFull],
   [/^\/practice\/([\w-]+)$/, vPracticeWeak],
   [/^\/viewers\/([\w-]+)$/, vViewers], [/^\/access\/([\w-]+)$/, vAccess], [/^\/team\/([\w-]+)$/, vTeamRank],
   [/^\/group\/([\w-]+)$/, vGroupLobby], [/^\/grouprank\/([\w-]+)$/, vGroupRank],
@@ -1589,7 +1589,7 @@ async function vHome(a, q, tok) {
   const li = loggedIn(), me = S.me;
   const hero = li ? `<div class="hero"><div class="mut sm">Hello,</div><h1 class="h1" style="margin-top:2px">@${esc(me.username)}</h1>
       <p class="mut gap0">What are we quizzing today?</p>
-      <div class="row gap wrapf"><a class="btn brass" href="#/qb2">${ic('graduation-cap', 18)} Student hub</a><a class="btn" href="#/create">${ic('plus', 18)} Create a quiz</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`
+      <div class="row gap wrapf"><a class="btn brass" href="#/qb2">${ic('graduation-cap', 18)} Student hub</a><a class="btn" href="#/create">${ic('plus', 18)} Create a quiz</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a><a class="btn" href="#/tw">${ic('swords', 18)} Tug of War</a></div></div>`
     : `<div class="hero"><h1 class="h1">Build a quiz. Share the link. See who tops the board.</h1>
       <p class="mut gap0">Mock exams for JAMB, Post-UTME, WAEC, school tests and fun challenges, with timers, anti-cheat, leaderboards and instant results.</p>
       <div class="row gap wrapf"><a class="btn brass" href="#/auth/signup">Create free account</a><a class="btn" href="#/auth/login">Sign in</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`;
@@ -5216,6 +5216,123 @@ const xmasBanner = () => (XMAS && (() => { try { return localStorage.getItem('qb
 ACT['xmas-off'] = el => { try { localStorage.setItem('qb_xmas_b', '0'); } catch (e) { } const b = el && el.closest ? el.closest('.xm-banner') : null; if (b) b.remove(); };
 ACT['xmas-toggle'] = () => { let on = !!window.__xmas; try { localStorage.setItem('qb_xmas_t', on ? '0' : '1'); if (!on) localStorage.removeItem('qb_xmas_b'); } catch (e) { } location.reload(); };
 
+
+
+/* ============================================================
+   Tug of War: live speed quiz (own tables, see tugofwar.sql)
+   ============================================================ */
+(() => { const st = document.createElement('style'); st.textContent = '.tw-code{font-size:38px;letter-spacing:.2em;text-align:center;font-weight:800}.tw-opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--s2);color:var(--tx);font:inherit;font-weight:600}.tw-opt.on{background:var(--brass);color:var(--onb)}.tw-bar{height:8px;background:var(--s3);border-radius:9px;overflow:hidden}.tw-bar i{display:block;height:100%;background:var(--brass)}.tw-big{font-size:80px;font-weight:800;text-align:center}.tw-lb{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.tw-lb span{flex:1}'; document.head.appendChild(st); })();
+const TW = { code: '', off: 0, st: null, t: null, f: null };
+const twStop = () => { clearInterval(TW.t); clearInterval(TW.f); TW.t = TW.f = null; };
+const twAlive = () => location.hash.indexOf('#/tw') === 0;
+const twKey = () => 'tw_ans_' + TW.code;
+const twLoad = () => { try { return JSON.parse(localStorage.getItem(twKey()) || '{}'); } catch (e) { return {}; } };
+const twPut = o => { try { localStorage.setItem(twKey(), JSON.stringify(o)); } catch (e) { } };
+async function twAuth() { const { data: { session } } = await sb.auth.getSession(); if (!session) { const { error } = await sb.auth.signInAnonymously(); if (error) throw new Error('Please sign in first.'); } }
+async function vTW([arg]) {
+  twStop();
+  if (!arg) return twHome();
+  if (arg === 'new') return twCreateForm();
+  TW.code = arg.toUpperCase();
+  try { await twAuth(); const s = await rpc('tw_state', { p_code: TW.code }); TW.st = s;
+    if (!s.joined && !s.host) { const nick = S.me && S.me.username; if (nick && s.status === 'open') { await rpc('tw_join', { p_code: TW.code, p_nick: nick }); } else { return twNick(); } }
+    twLobby();
+  } catch (e) { setView(`<div class="wrap"><div class="hint bad">${esc(e.message)}</div><a class="btn block gap" href="#/tw">Back</a></div>`); }
+}
+function twHome() {
+  setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">Tug of War</h1></div>
+  <p class="mut sm">Live speed quiz. The fastest correct answer scores the most.</p>
+  <div class="card gap"><div class="b">Join a room</div><input class="inp" id="tw-jc" placeholder="Room code" autocapitalize="characters"><button class="btn brass block gap0" data-act="tw-go">Join</button></div>
+  <div class="card gap"><div class="b">Host a room</div><a class="btn block gap0" href="#/tw/new">Create a room</a></div></div>`);
+}
+ACT['tw-go'] = () => { const c = ($('#tw-jc').value || '').trim().toUpperCase(); if (c) nav('/tw/' + c); };
+function twNick() {
+  setView(`<div class="wrap"><h1 class="h2">Join ${esc(TW.code)}</h1><input class="inp" id="tw-nick" placeholder="Nickname" maxlength="20"><button class="btn brass block gap" data-act="tw-join">Join</button><div class="err" id="tw-e"></div></div>`);
+}
+ACT['tw-join'] = async () => { try { await rpc('tw_join', { p_code: TW.code, p_nick: $('#tw-nick').value }); twLobby(); } catch (e) { $('#tw-e').textContent = e.message; } };
+function twCreateForm() {
+  setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">New Tug of War room</h1></div>
+  <div class="card gap"><input class="inp" id="tw-t" placeholder="Title">
+  <label class="lbl">Seconds per question</label><input class="inp" id="tw-s" type="number" value="20">
+  <label class="lbl">Get-ready gap between questions (seconds)</label><input class="inp" id="tw-g" type="number" value="3">
+  <label class="lbl">Wrong answer</label><select class="inp" id="tw-pt"><option value="none">No penalty</option><option value="percent">Percentage of the marks</option><option value="fixed">Fixed marks</option></select>
+  <label class="lbl">Penalty value (percent or marks)</label><input class="inp" id="tw-pv" type="number" value="0" step="0.5">
+  <label class="lbl">Maximum players</label><input class="inp" id="tw-mx" type="number" value="100"></div>
+  <div class="card gap"><div class="b">Questions</div><div class="hint">One per line: question | A | B | C | D | correct letter | marks (marks optional). For true/false use two options.</div><textarea class="inp" id="tw-q" rows="9" placeholder="What is 2+2? | 3 | 4 | 5 | 6 | B | 2"></textarea></div>
+  <button class="btn brass block gap" data-act="tw-save">Create room</button><div class="err" id="tw-e"></div></div>`);
+}
+ACT['tw-save'] = async el => {
+  try {
+    const secs = +$('#tw-s').value || 20;
+    const qs = $('#tw-q').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const p = l.split('|').map(x => x.trim()), n = p.length; let m = 1, ai = n - 1;
+      if (n > 4 && /^[\d.]+$/.test(p[n - 1])) { m = +p[n - 1]; ai = n - 2; }
+      const a = 'ABCDEFGH'.indexOf((p[ai] || '').toUpperCase()); if (a < 0 || a >= ai - 1) throw new Error('Check the correct letter on: ' + l);
+      return { q: p[0], o: p.slice(1, ai), a, m, s: secs };
+    });
+    if (!qs.length) throw new Error('Add at least one question.');
+    await twAuth();
+    const code = await rpc('tw_create', { p_title: $('#tw-t').value || 'Tug of War', p_cfg: { secs, gap: +$('#tw-g').value || 3, ptype: $('#tw-pt').value, pval: +$('#tw-pv').value || 0, max: +$('#tw-mx').value || 100 }, p_qs: qs });
+    await rpc('tw_join', { p_code: code, p_nick: (S.me && S.me.username) || 'Host' });
+    nav('/tw/' + code);
+  } catch (e) { $('#tw-e').textContent = e.message; }
+};
+function twLobby() { twStop(); twPoll(); TW.t = setInterval(twPoll, 2000); }
+async function twPoll() {
+  if (!twAlive()) return twStop();
+  try {
+    const t = Date.now(), s = await rpc('tw_state', { p_code: TW.code }); TW.st = s; TW.off = new Date(s.now).getTime() - (t + Date.now()) / 2;
+    if (s.status === 'live') { twStop(); return twPlay(); }
+    if (s.status === 'done') { twStop(); return twFinish(); }
+    const link = location.origin + location.pathname + '#/tw/' + TW.code;
+    setView(`<div class="wrap"><h1 class="h2">${esc(s.title)}</h1><div class="card"><div class="mut sm" style="text-align:center">Room code</div><div class="tw-code">${esc(TW.code)}</div>
+      <p class="xs mut" style="text-align:center">${s.status === 'locked' ? 'Locked' : 'Open'} · <a class="link" href="https://wa.me/?text=${encodeURIComponent('Join my Tug of War on QuizBuilt: ' + link)}">Share on WhatsApp</a></p></div>
+      <div class="card gap"><div class="b">${s.players.length} joined</div><div class="mut sm">${s.players.map(esc).join(', ')}</div></div>
+      ${s.host ? `<div class="row gap"><button class="btn grow" data-act="tw-lock" ${s.status === 'locked' ? 'disabled' : ''}>Lock room</button><button class="btn brass grow" data-act="tw-start">Start</button></div>` : '<p class="mut sm" style="text-align:center">Waiting for the host to start…</p>'}</div>`);
+  } catch (e) { }
+}
+ACT['tw-lock'] = async () => { try { await rpc('tw_host', { p_code: TW.code, p_act: 'lock' }); twPoll(); } catch (e) { toast(e.message, 'bad'); } };
+ACT['tw-start'] = async () => { try { await rpc('tw_host', { p_code: TW.code, p_act: 'start' }); twPoll(); } catch (e) { toast(e.message, 'bad'); } };
+function twShuffle(a, seed) { let k = 'tw_u'; let u; try { u = localStorage.getItem(k); if (!u) { u = String(Math.random()); localStorage.setItem(k, u); } } catch (e) { u = '1'; } let x = [...u + seed].reduce((s, c) => (s * 31 + c.charCodeAt(0)) | 0, 7); return a.map(v => [v, (x = (x * 1103515245 + 12345) | 0)]).sort((p, q) => p[1] - q[1]).map(p => p[0]); }
+async function twFlush(A) { const pend = Object.values(A).filter(x => !x.sent); if (!pend.length) return; try { await rpc('tw_submit', { p_code: TW.code, p_ans: pend.map(x => ({ q: x.q, c: x.c, ms: x.ms })) }); pend.forEach(x => x.sent = 1); twPut(A); } catch (e) { } }
+function twPlay() {
+  const s = TW.st, qs = s.qs, gap = s.gap || 3, start = new Date(s.start).getTime(), endAt = new Date(s.end).getTime(); let cur = -1, shown = 0; const A = twLoad();
+  window.twPick = (i, qid) => { if (A[qid]) return; A[qid] = { q: qid, c: i, ms: Math.round(performance.now() - shown) }; twPut(A); document.querySelectorAll('.tw-opt').forEach(b => b.classList.toggle('on', +b.dataset.k === i)); const l = $('#tw-lk'); if (l) l.textContent = 'Answer locked in'; twFlush(A); };
+  ACT['tw-pick'] = el => twPick(+el.dataset.k, el.dataset.q);
+  TW.f = setInterval(() => twFlush(A), 4000);
+  TW.t = setInterval(async () => {
+    if (!twAlive()) return twStop();
+    const now = Date.now() + TW.off, el = (now - start) / 1000;
+    if (now >= endAt) { twStop(); await twFlush(A); return twFinish(); }
+    if (el < 0) { setView(`<div class="wrap"><div class="tw-big">${Math.ceil(-el)}</div><p class="mut" style="text-align:center">Get ready…</p></div>`); return; }
+    const i = qs.findIndex(q => el >= q.t0 && el < q.t0 + q.s + gap), q = qs[i]; if (!q) return;
+    const left = q.t0 + q.s - el;
+    if (left <= 0) { if (cur !== -2 - i) { cur = -2 - i; setView('<div class="wrap"><h1 class="h2" style="text-align:center">Get ready…</h1></div>'); } return; }
+    if (cur !== i) { cur = i; shown = performance.now() - (el - q.t0) * 0;
+      setView(`<div class="wrap"><div class="xs mut">Question ${q.pos} of ${qs.length} · ${q.m} mark${q.m == 1 ? '' : 's'}</div><div class="tw-bar gap0"><i id="tw-b"></i></div><h2 class="h2 gap">${esc(q.q)}</h2>
+      ${twShuffle(q.o.map((o, k) => [o, k]), q.id).map(([o, k]) => `<button class="tw-opt ${A[q.id] && A[q.id].c == k ? 'on' : ''}" data-act="tw-pick" data-k="${k}" data-q="${q.id}">${esc(o)}</button>`).join('')}<p id="tw-lk" class="xs mut">${A[q.id] ? 'Answer locked in' : ''}</p></div>`); }
+    const b = $('#tw-b'); if (b) b.style.width = Math.max(0, left / q.s * 100) + '%';
+  }, 200);
+}
+async function twFinish() {
+  twStop();
+  const run = async () => {
+    if (!twAlive()) return twStop();
+    try {
+      await twFlush(twLoad());
+      const r = await rpc('tw_results', { p_code: TW.code });
+      if (!r.ready) { setView(`<div class="wrap"><h1 class="h2" style="text-align:center">Waiting for everyone</h1><p class="mut" style="text-align:center">Calculating scores…</p></div>`); return; }
+      twStop(); setView(`<div class="wrap"><h1 class="h2" style="text-align:center">Calculating ranks…</h1></div>`); await new Promise(z => setTimeout(z, 900)); twShow(r);
+    } catch (e) { }
+  };
+  run(); TW.t = setInterval(run, 3000);
+}
+function twShow(r) {
+  const me = r.me;
+  setView(`<div class="wrap"><h1 class="h2">Results</h1>${me ? `<div class="card" style="text-align:center"><div class="mut sm">Your score</div><div class="tw-code" style="letter-spacing:0">${me.pct}</div><b>Rank #${me.rank} of ${r.board.length}</b></div>
+    <div class="card gap"><div class="b">Your questions</div>${(me.detail || []).map(d => `<div class="tw-lb"><b>Q${d.pos}</b><span>${d.rank ? 'Correct · rank ' + d.rank : (d.score < 0 ? 'Wrong' : 'No points')}</span><b>${d.score}</b></div>`).join('')}</div>` : ''}
+    <div class="card gap"><div class="b">Leaderboard</div>${r.board.map(b => `<div class="tw-lb"><b>${b.rank}</b><span>${esc(b.nick)}</span><b>${b.pct}</b></div>`).join('')}</div><a class="btn block gap" href="#/">Home</a></div>`);
+}
 
 /* ============================================================
    v2.3: CGPA
