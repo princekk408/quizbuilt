@@ -3958,13 +3958,13 @@ function resultScreen(d) {
   setView(`<div class="wrap narrow">
     <div class="row"><button class="iconbtn" data-act="${d.preview ? 'pv-back' : 'back'}" aria-label="Back">${ic('back', 18)}</button><div class="grow"><div class="b trunc">${esc(q.title)}</div>${other ? `<div class="xs mut">Result for @${esc(att.display_name)}</div>` : ''}</div></div>
     <div class="seal gap"><div><b id="seal-n" data-final="${esc(main)}">${esc(main)}</b><span>${esc(sub)}</span></div></div>
-    <div class="center"><span class="badge ${r.passed ? 'ok' : 'bad'}" style="font-size:13.5px;padding:5px 14px">${r.passed ? 'Passed' : 'Not passed'} · pass mark ${q.pass_mark}%</span></div>
-    ${quote ? `<div class="quote">${esc(quote)}</div>` : ''}
+    ${cgOn ? cgClassHtml(r.cgpa, maxPts) : `<div class="center"><span class="badge ${r.passed ? 'ok' : 'bad'}" style="font-size:13.5px;padding:5px 14px">${r.passed ? 'Passed' : 'Not passed'} · pass mark ${q.pass_mark}%</span></div>`}
+    ${cgOn ? '' : (quote ? `<div class="quote">${esc(quote)}</div>` : '')}
     ${auto}
     ${r.pending_review ? `<div class="card gap" style="border-color:var(--warn)"><b class="warnc">Essay answers waiting</b><div class="sm mut">Your essay marks will be added when the quiz creator marks them.</div></div>` : ''}
-    <div class="stats gap"><div class="stat"><b>${r.time_taken_sec != null ? fmtDur(r.time_taken_sec) : '-'}</b><span>Time used</span></div><div class="stat"><b>${num(r.score)}</b><span>Marks</span></div><div class="stat"><b>${num(r.total)}</b><span>Total</span></div></div>
-    ${cnt ? `<div class="stats cnt gap0" style="margin-top:10px"><div class="stat"><b>${+r.correct_count}</b><span>Correct</span></div><div class="stat"><b>${+r.wrong_count}</b><span>Failed</span></div><div class="stat"><b>${+r.skipped_count}</b><span>Skipped</span></div></div>` : ''}
-    ${rk ? `<div class="rk-card"><div class="rk-n">#${rk.position}</div><div class="grow"><b>Your rank in this quiz</b><div class="xs mut">out of ${rk.participants} participant${rk.participants === 1 ? '' : 's'} · top ${rk.top_percent}%</div></div></div>` : ''}
+    ${cgOn ? '' : `<div class="stats gap"><div class="stat"><b>${r.time_taken_sec != null ? fmtDur(r.time_taken_sec) : '-'}</b><span>Time used</span></div><div class="stat"><b>${num(r.score)}</b><span>Marks</span></div><div class="stat"><b>${num(r.total)}</b><span>Total</span></div></div>`}
+    ${cgOn ? '' : (cnt ? `<div class="stats cnt gap0" style="margin-top:10px"><div class="stat"><b>${+r.correct_count}</b><span>Correct</span></div><div class="stat"><b>${+r.wrong_count}</b><span>Failed</span></div><div class="stat"><b>${+r.skipped_count}</b><span>Skipped</span></div></div>` : '')}
+    ${cgOn ? '' : (rk ? `<div class="rk-card"><div class="rk-n">#${rk.position}</div><div class="grow"><b>Your rank in this quiz</b><div class="xs mut">out of ${rk.participants} participant${rk.participants === 1 ? '' : 's'} · top ${rk.top_percent}%</div></div></div>` : '')}
     ${d.preview ? '' : '<div id="gr-card"></div>'}
     ${code && !d.preview ? `<div class="code-card"><div class="grow"><div class="xs mut">Result code</div><b class="code-v">${esc(String(code).replace(/(\d{4})(?=\d)/g, '$1 '))}</b></div><button class="btn sm" data-act="copy" data-v="${esc(code)}">${ic('copy', 14)} Copy</button></div><div class="hint">Anyone can check this result with the code on any phone at <a class="link" href="#/check">Check a result</a>.</div>` : ''}
     ${cgOn ? cgpaSlip({ grades: Array.isArray(r.grades) ? r.grades : [], cgpa: r.cgpa, percentage: r.percentage, scale: scaleOf(q) }) : ''}
@@ -5130,10 +5130,10 @@ async function vCheck([code], query, tok) {
       main = cgOn ? (+r.cgpa).toFixed(2) : (d.show_percentage ? pct2(pct) + '%' : num(r.score)), sub = cgOn ? `CGPA out of ${mx.toFixed(2)}` : (d.show_percentage ? `${num(r.score)} / ${num(r.total)}` : `out of ${num(r.total)}`), rk = d.rank;
     out = `<div class="card gap center"><div class="xs mut">${esc(d.quiz_title)}</div><div class="b" style="font-size:17px">${esc(d.name)}</div>
       <div class="seal gap"><div><b>${esc(main)}</b><span>${esc(sub)}</span></div></div>
-      <span class="badge ${r.passed ? 'ok' : 'bad'}">${r.passed ? 'Passed' : 'Not passed'} · pass mark ${d.pass_mark}%</span>
+      ${cgOn ? cgClassHtml(r.cgpa, mx) : `<span class="badge ${r.passed ? 'ok' : 'bad'}">${r.passed ? 'Passed' : 'Not passed'} · pass mark ${d.pass_mark}%</span>`}
       ${r.pending_review ? '<div class="sm warnc gap0">Some essay answers are still waiting to be marked.</div>' : ''}</div>
-      <div class="stats cnt gap0" style="margin-top:12px"><div class="stat"><b>${+r.correct}</b><span>Correct</span></div><div class="stat"><b>${+r.wrong}</b><span>Failed</span></div><div class="stat"><b>${+r.skipped}</b><span>Skipped</span></div></div>
-      ${rk ? `<div class="rk-card"><div class="rk-n">#${rk.position}</div><div class="grow"><b>Rank in this quiz</b><div class="xs mut">out of ${rk.participants} participant${rk.participants === 1 ? '' : 's'} · top ${rk.top_percent}%</div></div></div>` : ''}
+      ${cgOn ? '' : `<div class="stats cnt gap0" style="margin-top:12px"><div class="stat"><b>${+r.correct}</b><span>Correct</span></div><div class="stat"><b>${+r.wrong}</b><span>Failed</span></div><div class="stat"><b>${+r.skipped}</b><span>Skipped</span></div></div>`}
+      ${cgOn ? '' : (rk ? `<div class="rk-card"><div class="rk-n">#${rk.position}</div><div class="grow"><b>Rank in this quiz</b><div class="xs mut">out of ${rk.participants} participant${rk.participants === 1 ? '' : 's'} · top ${rk.top_percent}%</div></div></div>` : '')}
       ${cgOn ? cgpaSlip({ grades: r.grades || [], cgpa: r.cgpa, percentage: r.percentage, scale: d.grade_scale || DEFAULT_SCALE }) : ''}
       <div class="xs mut center gap0">${r.time_taken_sec != null ? 'Time used ' + fmtDur(r.time_taken_sec) + ' · ' : ''}${d.submitted_at ? fmtDT(d.submitted_at) : ''}</div>`;
   }
@@ -5219,99 +5219,147 @@ ACT['xmas-toggle'] = () => { let on = !!window.__xmas; try { localStorage.setIte
 
 
 /* ============================================================
-   Tug of War: live speed quiz (own tables, see tugofwar.sql)
+   Tug of War: live speed quiz (own tables, see tugofwar.sql + tugofwar-v2.sql)
    ============================================================ */
-(() => { const st = document.createElement('style'); st.textContent = '.tw-code{font-size:38px;letter-spacing:.2em;text-align:center;font-weight:800}.tw-opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--s2);color:var(--tx);font:inherit;font-weight:600}.tw-opt.on{background:var(--brass);color:var(--onb)}.tw-bar{height:8px;background:var(--s3);border-radius:9px;overflow:hidden}.tw-bar i{display:block;height:100%;background:var(--brass)}.tw-big{font-size:80px;font-weight:800;text-align:center}.tw-lb{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.tw-lb span{flex:1}'; document.head.appendChild(st); })();
-const TW = { code: '', off: 0, st: null, t: null, f: null };
-const twStop = () => { clearInterval(TW.t); clearInterval(TW.f); TW.t = TW.f = null; };
+(() => { const st = document.createElement('style'); st.textContent = `
+.tw-code{font-size:38px;letter-spacing:.2em;text-align:center;font-weight:800;background:linear-gradient(90deg,#ff5a5f,#ffd23f,#2fbf71,#4cc9f0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tw-big{font-size:96px;font-weight:800;text-align:center;animation:twpulse .9s ease-in-out infinite}@keyframes twpulse{50%{transform:scale(1.18)}}
+.tw-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.tw-ringw{position:relative;width:84px;height:84px;flex:none}.tw-ringw svg{transform:rotate(-90deg);width:100%;height:100%}
+.tw-rbg{fill:none;stroke:var(--s3);stroke-width:7}.tw-rfg{fill:none;stroke:var(--brass);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .3s}.tw-ringw.low .tw-rfg{stroke:#e5484d}.tw-ringw.low{animation:twshake .4s infinite}
+@keyframes twshake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}.tw-ringw span{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:800}
+.tw-q{margin:14px 0;padding:16px;border-radius:18px;background:var(--s2);border:1px solid var(--line);font-size:18px;font-weight:700;animation:twin .35s ease-out}@keyframes twin{from{transform:translateY(14px);opacity:0}}
+.tw-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:9px 0;padding:14px;border-radius:16px;border:0;color:#fff;font:inherit;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .12s,opacity .2s}
+.tw-opt:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}.tw-opt i{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-style:normal}
+.tw-opt.pop{animation:twpop .4s}.tw-opt.dim{opacity:.35}@keyframes twpop{40%{transform:scale(1.06)}}
+.tw-who{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px;min-height:30px}.tw-who .avatar{animation:twpop .4s}
+.tw-chat{max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:8px 0}.tw-m{display:flex;gap:8px;align-items:flex-start}.tw-m .bub{background:var(--s2);border-radius:14px;padding:7px 10px;max-width:84%}
+.tw-m.me .bub{background:color-mix(in srgb,var(--brass) 18%,var(--s2))}.tw-rq{border-left:3px solid var(--brass);padding-left:6px;margin-bottom:3px;font-size:12px;color:var(--mut)}
+.tw-pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0}.tw-pod div{text-align:center;border-radius:14px 14px 0 0;padding:8px 6px;width:30%;background:var(--s2);animation:twin .6s}
+.tw-cf{position:fixed;top:-20px;width:9px;height:14px;z-index:99;animation:twfall linear forwards}@keyframes twfall{to{transform:translateY(110vh) rotate(720deg)}}`; document.head.appendChild(st); })();
+const TW = { code: '', off: 0, st: null, t: null, f: null, p: null, tl: [], endAt: 0, reply: null };
+const twStop = () => { clearInterval(TW.t); clearInterval(TW.f); clearInterval(TW.p); TW.t = TW.f = TW.p = null; };
 const twAlive = () => location.hash.indexOf('#/tw') === 0;
 const twKey = () => 'tw_ans_' + TW.code;
 const twLoad = () => { try { return JSON.parse(localStorage.getItem(twKey()) || '{}'); } catch (e) { return {}; } };
 const twPut = o => { try { localStorage.setItem(twKey(), JSON.stringify(o)); } catch (e) { } };
+const TWC = ['#e5484d', '#3e63dd', '#f5a524', '#2fbf71', '#8e4ec6', '#12a594', '#e93d82', '#ff8b3e'];
+const twHue = s => TWC[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % TWC.length];
+const twAv = (n, z = 30) => `<span class="avatar" style="width:${z}px;height:${z}px;background:${twHue(n)};font-size:${Math.round(z * .45)}px" title="${esc(n)}">${esc(String(n || '?')[0].toUpperCase())}</span>`;
+function twConfetti() { const b = document.body; for (let i = 0; i < 70; i++) { const d = document.createElement('span'); d.className = 'tw-cf'; d.style.cssText = `left:${Math.random() * 100}vw;background:${TWC[i % 8]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .8}s`; b.appendChild(d); setTimeout(() => d.remove(), 5200); } }
 async function twAuth() { const { data: { session } } = await sb.auth.getSession(); if (!session) { const { error } = await sb.auth.signInAnonymously(); if (error) throw new Error('Please sign in first.'); } }
 async function vTW([arg]) {
   twStop();
   if (!arg) return twHome();
   if (arg === 'new') return twCreateForm();
-  TW.code = arg.toUpperCase();
+  TW.code = arg.toUpperCase(); TW.reply = null;
   try { await twAuth(); const s = await rpc('tw_state', { p_code: TW.code }); TW.st = s;
-    if (!s.joined && !s.host) { const nick = S.me && S.me.username; if (nick && s.status === 'open') { await rpc('tw_join', { p_code: TW.code, p_nick: nick }); } else { return twNick(); } }
+    if (!s.joined && !s.host) { const nick = S.me && S.me.username; if (nick && s.status === 'open') await rpc('tw_join', { p_code: TW.code, p_nick: nick }); else return twNick(); }
     twLobby();
   } catch (e) { setView(`<div class="wrap"><div class="hint bad">${esc(e.message)}</div><a class="btn block gap" href="#/tw">Back</a></div>`); }
 }
 function twHome() {
-  setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">Tug of War</h1></div>
+  setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">Tug of War ⚡</h1></div>
   <p class="mut sm">Live speed quiz. The fastest correct answer scores the most.</p>
   <div class="card gap"><div class="b">Join a room</div><input class="inp" id="tw-jc" placeholder="Room code" autocapitalize="characters"><button class="btn brass block gap0" data-act="tw-go">Join</button></div>
   <div class="card gap"><div class="b">Host a room</div><a class="btn block gap0" href="#/tw/new">Create a room</a></div></div>`);
 }
 ACT['tw-go'] = () => { const c = ($('#tw-jc').value || '').trim().toUpperCase(); if (c) nav('/tw/' + c); };
-function twNick() {
-  setView(`<div class="wrap"><h1 class="h2">Join ${esc(TW.code)}</h1><input class="inp" id="tw-nick" placeholder="Nickname" maxlength="20"><button class="btn brass block gap" data-act="tw-join">Join</button><div class="err" id="tw-e"></div></div>`);
-}
+function twNick() { setView(`<div class="wrap"><h1 class="h2">Join ${esc(TW.code)}</h1><input class="inp" id="tw-nick" placeholder="Nickname" maxlength="20"><button class="btn brass block gap" data-act="tw-join">Join</button><div class="err" id="tw-e"></div></div>`); }
 ACT['tw-join'] = async () => { try { await rpc('tw_join', { p_code: TW.code, p_nick: $('#tw-nick').value }); twLobby(); } catch (e) { $('#tw-e').textContent = e.message; } };
 function twCreateForm() {
   setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">New Tug of War room</h1></div>
   <div class="card gap"><input class="inp" id="tw-t" placeholder="Title">
-  <label class="lbl">Seconds per question</label><input class="inp" id="tw-s" type="number" value="20">
-  <label class="lbl">Get-ready gap between questions (seconds)</label><input class="inp" id="tw-g" type="number" value="3">
+  <label class="lbl">Default seconds per question</label><input class="inp" id="tw-s" type="number" value="20">
+  <label class="lbl">Get-ready gap (seconds)</label><input class="inp" id="tw-g" type="number" value="3">
   <label class="lbl">Wrong answer</label><select class="inp" id="tw-pt"><option value="none">No penalty</option><option value="percent">Percentage of the marks</option><option value="fixed">Fixed marks</option></select>
-  <label class="lbl">Penalty value (percent or marks)</label><input class="inp" id="tw-pv" type="number" value="0" step="0.5">
+  <label class="lbl">Penalty value</label><input class="inp" id="tw-pv" type="number" value="0" step="0.5">
   <label class="lbl">Maximum players</label><input class="inp" id="tw-mx" type="number" value="100"></div>
-  <div class="card gap"><div class="b">Questions</div><div class="hint">One per line: question | A | B | C | D | correct letter | marks (marks optional). For true/false use two options.</div><textarea class="inp" id="tw-q" rows="9" placeholder="What is 2+2? | 3 | 4 | 5 | 6 | B | 2"></textarea></div>
+  <div class="card gap"><div class="b">Question set</div><div class="hint">Same format as QuizBuilt bulk import: numbered question, A. B. C. D. options, Answer line, plus [Marks: 4] and [Time: 15s] for a different time on a question. Multiple choice and true/false only.</div>
+  <input class="inp" id="tw-file" type="file" accept=".txt,.md,text/plain"><textarea class="inp" id="tw-q" rows="10" placeholder="1. What is 2+2? [Marks: 2] [Time: 10s]&#10;A. 3&#10;B. 4&#10;C. 5&#10;D. 6&#10;Answer: B"></textarea><div class="hint" id="tw-pv2"></div></div>
   <button class="btn brass block gap" data-act="tw-save">Create room</button><div class="err" id="tw-e"></div></div>`);
+  $('#tw-q').oninput = () => { try { const r = twParse($('#tw-q').value); $('#tw-pv2').textContent = r.qs.length + ' question' + (r.qs.length == 1 ? '' : 's') + ' ready, ' + r.qs.reduce((a, q) => a + q.m, 0) + ' marks' + (r.skip ? ', ' + r.skip + ' skipped (not multiple choice)' : ''); } catch (e) { $('#tw-pv2').textContent = ''; } };
+  $('#tw-file').onchange = async e => { const f = e.target.files[0]; if (f) { $('#tw-q').value = await f.text(); $('#tw-q').oninput(); } };
 }
-ACT['tw-save'] = async el => {
+function twParse(text) {
+  const secs = +$('#tw-s').value || 20, all = parseQuestions(text, {}).filter(q => q.type !== 'passage');
+  const ok = all.filter(q => (q.type === 'mcq' || q.type === 'tf') && q.correct.length === 1 && q.options.length >= 2);
+  return { skip: all.length - ok.length, qs: ok.map(q => ({ q: q.body, o: q.options.map(o => o.text), a: q.options.findIndex(o => o.id === q.correct[0]), m: q.marks || 1, s: q.time_limit_sec || secs })) };
+}
+ACT['tw-save'] = async () => {
   try {
-    const secs = +$('#tw-s').value || 20;
-    const qs = $('#tw-q').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-      const p = l.split('|').map(x => x.trim()), n = p.length; let m = 1, ai = n - 1;
-      if (n > 4 && /^[\d.]+$/.test(p[n - 1])) { m = +p[n - 1]; ai = n - 2; }
-      const a = 'ABCDEFGH'.indexOf((p[ai] || '').toUpperCase()); if (a < 0 || a >= ai - 1) throw new Error('Check the correct letter on: ' + l);
-      return { q: p[0], o: p.slice(1, ai), a, m, s: secs };
-    });
-    if (!qs.length) throw new Error('Add at least one question.');
+    const { qs } = twParse($('#tw-q').value); if (!qs.length) throw new Error('Add at least one question in the QuizBuilt format.');
     await twAuth();
-    const code = await rpc('tw_create', { p_title: $('#tw-t').value || 'Tug of War', p_cfg: { secs, gap: +$('#tw-g').value || 3, ptype: $('#tw-pt').value, pval: +$('#tw-pv').value || 0, max: +$('#tw-mx').value || 100 }, p_qs: qs });
+    const code = await rpc('tw_create', { p_title: $('#tw-t').value || 'Tug of War', p_cfg: { secs: +$('#tw-s').value || 20, gap: +$('#tw-g').value || 3, ptype: $('#tw-pt').value, pval: +$('#tw-pv').value || 0, max: +$('#tw-mx').value || 100 }, p_qs: qs });
     await rpc('tw_join', { p_code: code, p_nick: (S.me && S.me.username) || 'Host' });
     nav('/tw/' + code);
   } catch (e) { $('#tw-e').textContent = e.message; }
 };
-function twLobby() { twStop(); twPoll(); TW.t = setInterval(twPoll, 2000); }
+function twLobby() { twStop(); TW.t = setInterval(twPoll, 2000); twPoll(); }
+function twShell(s) {
+  const link = location.origin + location.pathname + '#/tw/' + TW.code;
+  setView(`<div class="wrap"><h1 class="h2">${esc(s.title)}</h1><div class="card"><div class="mut sm" style="text-align:center">Room code</div><div class="tw-code">${esc(TW.code)}</div>
+  <div class="row gap" style="gap:8px"><a class="btn sm grow" href="https://wa.me/?text=${encodeURIComponent('Join my Tug of War on QuizBuilt: ' + link)}">WhatsApp</a><button class="btn sm grow" data-act="tw-copy">Copy link</button></div><p class="xs mut" id="tw-st" style="text-align:center"></p></div>
+  <div class="card gap"><div class="b" id="tw-cnt"></div><div class="row wrapf" id="tw-pl" style="gap:5px;margin-top:8px"></div></div>
+  ${s.host ? `<div class="row gap" style="gap:8px"><button class="btn grow" id="tw-lockb" data-act="tw-lock">Lock room</button><button class="btn brass grow" data-act="tw-start">Start ▶</button></div>` : '<p class="mut sm" style="text-align:center">Waiting for the host to start…</p>'}
+  <div class="card gap"><div class="b">Lobby chat 💬</div><div class="tw-chat" id="tw-chat"></div><div class="row wrapf" style="gap:6px"><button class="btn sm" data-act="tw-quick" data-t="Ready ✅">Ready ✅</button><button class="btn sm" data-act="tw-quick" data-t="Weak network 📶">Weak network 📶</button><button class="btn sm" data-act="tw-quick" data-t="Give me a minute ⏳">Give me a minute ⏳</button><button class="btn sm" data-act="tw-quick" data-t="Let's go! 🔥">Let's go! 🔥</button></div>
+  <div class="hint" id="tw-rep" style="display:none"></div><div class="row gap" style="gap:8px"><input class="inp grow" id="tw-in" maxlength="200" placeholder="Type a message"><button class="btn brass" data-act="tw-send">Send</button></div></div></div>`);
+}
+ACT['tw-copy'] = () => { try { navigator.clipboard.writeText(location.origin + location.pathname + '#/tw/' + TW.code); toast('Link copied'); } catch (e) { } };
 async function twPoll() {
   if (!twAlive()) return twStop();
   try {
     const t = Date.now(), s = await rpc('tw_state', { p_code: TW.code }); TW.st = s; TW.off = new Date(s.now).getTime() - (t + Date.now()) / 2;
     if (s.status === 'live') { twStop(); return twPlay(); }
     if (s.status === 'done') { twStop(); return twFinish(); }
-    const link = location.origin + location.pathname + '#/tw/' + TW.code;
-    setView(`<div class="wrap"><h1 class="h2">${esc(s.title)}</h1><div class="card"><div class="mut sm" style="text-align:center">Room code</div><div class="tw-code">${esc(TW.code)}</div>
-      <p class="xs mut" style="text-align:center">${s.status === 'locked' ? 'Locked' : 'Open'} · <a class="link" href="https://wa.me/?text=${encodeURIComponent('Join my Tug of War on QuizBuilt: ' + link)}">Share on WhatsApp</a></p></div>
-      <div class="card gap"><div class="b">${s.players.length} joined</div><div class="mut sm">${s.players.map(esc).join(', ')}</div></div>
-      ${s.host ? `<div class="row gap"><button class="btn grow" data-act="tw-lock" ${s.status === 'locked' ? 'disabled' : ''}>Lock room</button><button class="btn brass grow" data-act="tw-start">Start</button></div>` : '<p class="mut sm" style="text-align:center">Waiting for the host to start…</p>'}</div>`);
+    if (!$('#tw-pl')) twShell(s);
+    $('#tw-st').textContent = s.status === 'locked' ? '🔒 Locked' : '🟢 Open to join';
+    $('#tw-cnt').textContent = s.players.length + ' joined';
+    $('#tw-pl').innerHTML = s.players.map(n => `<span class="row" style="gap:5px;background:var(--s2);border-radius:20px;padding:3px 10px 3px 3px">${twAv(n, 24)}<span class="sm">${esc(n)}</span></span>`).join('');
+    const lb = $('#tw-lockb'); if (lb) lb.disabled = s.status === 'locked';
+    twMsgs();
   } catch (e) { }
 }
+async function twMsgs() {
+  try {
+    const m = await rpc('tw_msgs', { p_code: TW.code }), c = $('#tw-chat'); if (!c) return;
+    const low = c.scrollHeight - c.scrollTop - c.clientHeight < 60;
+    c.innerHTML = m.length ? m.map(x => `<div class="tw-m ${x.me ? 'me' : ''}">${twAv(x.nick, 28)}<div class="bub"><div class="xs b">${esc(x.nick)}${x.host ? ' <span class="badge gold">host</span>' : ''}</div>${x.rnick ? `<div class="tw-rq">↩ ${esc(x.rnick)}: ${esc((x.rtext || '').slice(0, 60))}</div>` : ''}<div class="sm">${esc(x.text)}</div><button class="xs link" data-act="tw-rep" data-id="${x.id}" data-n="${esc(x.nick)}">Reply</button></div></div>`).join('') : '<div class="mut sm">No messages yet. Say hi 👋</div>';
+    if (low) c.scrollTop = c.scrollHeight;
+  } catch (e) { }
+}
+ACT['tw-rep'] = el => { TW.reply = +el.dataset.id; const r = $('#tw-rep'); r.style.display = ''; r.textContent = '↩ Replying to ' + el.dataset.n + ' (tap Send)'; $('#tw-in').focus(); };
+ACT['tw-send'] = async () => { const i = $('#tw-in'), v = i.value.trim(); if (!v) return; i.value = ''; try { await rpc('tw_say', { p_code: TW.code, p_text: v, p_reply: TW.reply }); } catch (e) { toast(e.message, 'bad'); } TW.reply = null; $('#tw-rep').style.display = 'none'; twMsgs(); };
+ACT['tw-quick'] = async el => { try { await rpc('tw_say', { p_code: TW.code, p_text: el.dataset.t, p_reply: null }); twMsgs(); } catch (e) { } };
 ACT['tw-lock'] = async () => { try { await rpc('tw_host', { p_code: TW.code, p_act: 'lock' }); twPoll(); } catch (e) { toast(e.message, 'bad'); } };
 ACT['tw-start'] = async () => { try { await rpc('tw_host', { p_code: TW.code, p_act: 'start' }); twPoll(); } catch (e) { toast(e.message, 'bad'); } };
-function twShuffle(a, seed) { let k = 'tw_u'; let u; try { u = localStorage.getItem(k); if (!u) { u = String(Math.random()); localStorage.setItem(k, u); } } catch (e) { u = '1'; } let x = [...u + seed].reduce((s, c) => (s * 31 + c.charCodeAt(0)) | 0, 7); return a.map(v => [v, (x = (x * 1103515245 + 12345) | 0)]).sort((p, q) => p[1] - q[1]).map(p => p[0]); }
+function twShuffle(a, seed) { let u; try { u = localStorage.getItem('tw_u'); if (!u) { u = String(Math.random()); localStorage.setItem('tw_u', u); } } catch (e) { u = '1'; } let x = [...u + seed].reduce((s, c) => (s * 31 + c.charCodeAt(0)) | 0, 7); return a.map(v => [v, (x = (x * 1103515245 + 12345) | 0)]).sort((p, q) => p[1] - q[1]).map(p => p[0]); }
 async function twFlush(A) { const pend = Object.values(A).filter(x => !x.sent); if (!pend.length) return; try { await rpc('tw_submit', { p_code: TW.code, p_ans: pend.map(x => ({ q: x.q, c: x.c, ms: x.ms })) }); pend.forEach(x => x.sent = 1); twPut(A); } catch (e) { } }
+const TWCHEER = ['Lightning fast! ⚡', 'Locked in! 🔒', 'Bold move! 😎', 'Let\'s gooo! 🚀', 'Nice one! 🔥'];
 function twPlay() {
-  const s = TW.st, qs = s.qs, gap = s.gap || 3, start = new Date(s.start).getTime(), endAt = new Date(s.end).getTime(); let cur = -1, shown = 0; const A = twLoad();
-  window.twPick = (i, qid) => { if (A[qid]) return; A[qid] = { q: qid, c: i, ms: Math.round(performance.now() - shown) }; twPut(A); document.querySelectorAll('.tw-opt').forEach(b => b.classList.toggle('on', +b.dataset.k === i)); const l = $('#tw-lk'); if (l) l.textContent = 'Answer locked in'; twFlush(A); };
+  const s = TW.st, qs = s.qs, gap = s.gap || 3, start = new Date(s.start).getTime(); let cur = -1, shown = 0, who = []; const A = twLoad();
+  TW.tl = qs.map(q => q.t0); TW.endAt = new Date(s.end).getTime();
+  const dur = i => (i + 1 < qs.length ? TW.tl[i + 1] - gap : (TW.endAt - start) / 1000 - gap) - TW.tl[i];
+  const L = 'ABCDEFGH';
+  window.twPick = (k, qid) => { if (A[qid]) return; A[qid] = { q: qid, c: k, ms: Math.round(performance.now() - shown) }; twPut(A);
+    document.querySelectorAll('.tw-opt').forEach(b => { const on = +b.dataset.k === k; b.classList.toggle('dim', !on); b.classList.toggle('pop', on); });
+    const l = $('#tw-lk'); if (l) l.textContent = TWCHEER[Math.floor(Math.random() * 5)] + ' Waiting for others…'; twFlush(A).then(prog); };
   ACT['tw-pick'] = el => twPick(+el.dataset.k, el.dataset.q);
-  TW.f = setInterval(() => twFlush(A), 4000);
+  const showWho = n => { const w = $('#tw-who'); if (w) w.innerHTML = who.map(x => twAv(x, 26)).join('') + `<span class="xs mut" style="margin-left:6px">${who.length}/${n} answered${n && who.length >= n ? ' · Everyone is in! ⚡' : ''}</span>`; };
+  const prog = async () => { if (!twAlive() || cur < 0) return; try { const r = await rpc('tw_progress', { p_code: TW.code, p_qid: qs[cur].id }); who = r.who; if (r.t0 && r.t0.length === qs.length) TW.tl = r.t0.map(Number); TW.endAt = new Date(r.end).getTime(); showWho(r.n); } catch (e) { } };
+  TW.f = setInterval(() => twFlush(A), 4000); TW.p = setInterval(prog, 1200);
   TW.t = setInterval(async () => {
     if (!twAlive()) return twStop();
     const now = Date.now() + TW.off, el = (now - start) / 1000;
-    if (now >= endAt) { twStop(); await twFlush(A); return twFinish(); }
-    if (el < 0) { setView(`<div class="wrap"><div class="tw-big">${Math.ceil(-el)}</div><p class="mut" style="text-align:center">Get ready…</p></div>`); return; }
-    const i = qs.findIndex(q => el >= q.t0 && el < q.t0 + q.s + gap), q = qs[i]; if (!q) return;
-    const left = q.t0 + q.s - el;
-    if (left <= 0) { if (cur !== -2 - i) { cur = -2 - i; setView('<div class="wrap"><h1 class="h2" style="text-align:center">Get ready…</h1></div>'); } return; }
-    if (cur !== i) { cur = i; shown = performance.now() - (el - q.t0) * 0;
-      setView(`<div class="wrap"><div class="xs mut">Question ${q.pos} of ${qs.length} · ${q.m} mark${q.m == 1 ? '' : 's'}</div><div class="tw-bar gap0"><i id="tw-b"></i></div><h2 class="h2 gap">${esc(q.q)}</h2>
-      ${twShuffle(q.o.map((o, k) => [o, k]), q.id).map(([o, k]) => `<button class="tw-opt ${A[q.id] && A[q.id].c == k ? 'on' : ''}" data-act="tw-pick" data-k="${k}" data-q="${q.id}">${esc(o)}</button>`).join('')}<p id="tw-lk" class="xs mut">${A[q.id] ? 'Answer locked in' : ''}</p></div>`); }
-    const b = $('#tw-b'); if (b) b.style.width = Math.max(0, left / q.s * 100) + '%';
+    if (now >= TW.endAt) { twStop(); await twFlush(A); return twFinish(); }
+    if (el < 0) { setView(`<div class="wrap"><p class="mut" style="text-align:center">Get ready…</p><div class="tw-big">${Math.ceil(-el)}</div></div>`); return; }
+    const i = qs.findIndex((q, j) => el >= TW.tl[j] && el < TW.tl[j] + dur(j) + gap), q = qs[i]; if (!q) return;
+    const left = TW.tl[i] + dur(i) - el;
+    if (left <= 0) { if (cur !== -2 - i) { cur = -2 - i; setView(`<div class="wrap"><p class="mut" style="text-align:center">Next up: question ${q.pos}</p><div class="tw-big">⚡</div></div>`); } return; }
+    if (cur !== i) { cur = i; who = []; shown = performance.now();
+      setView(`<div class="wrap"><div class="tw-top"><div><div class="xs mut">Question</div><b>${q.pos}/${qs.length}</b></div><div class="tw-ringw" id="tw-rw"><svg viewBox="0 0 80 80"><circle class="tw-rbg" cx="40" cy="40" r="34"/><circle class="tw-rfg" id="tw-ring" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"/></svg><span id="tw-sec"></span></div><div style="text-align:right"><div class="xs mut">Marks</div><b>${q.m}</b></div></div>
+      <div class="tw-who" id="tw-who"></div><div class="tw-q">${q.q}</div>
+      ${twShuffle(q.o.map((o, k) => [o, k]), q.id).map(([o, k], n) => `<button class="tw-opt ${A[q.id] && A[q.id].c !== k ? 'dim' : ''}" style="background:${TWC[n % 4]}" data-act="tw-pick" data-k="${k}" data-q="${q.id}"><i>${L[n]}</i><span>${o}</span></button>`).join('')}<p id="tw-lk" class="xs mut" style="text-align:center">${A[q.id] ? 'Locked in 🔒 Waiting for others…' : 'First tap is final!'}</p></div>`); prog(); }
+    const r = $('#tw-ring'), sc = $('#tw-sec'); if (r) { r.style.strokeDashoffset = 213.6 * (1 - Math.max(0, left) / q.s); sc.textContent = Math.ceil(left); $('#tw-rw').classList.toggle('low', left <= 5); }
   }, 200);
 }
 async function twFinish() {
@@ -5321,17 +5369,21 @@ async function twFinish() {
     try {
       await twFlush(twLoad());
       const r = await rpc('tw_results', { p_code: TW.code });
-      if (!r.ready) { setView(`<div class="wrap"><h1 class="h2" style="text-align:center">Waiting for everyone</h1><p class="mut" style="text-align:center">Calculating scores…</p></div>`); return; }
-      twStop(); setView(`<div class="wrap"><h1 class="h2" style="text-align:center">Calculating ranks…</h1></div>`); await new Promise(z => setTimeout(z, 900)); twShow(r);
+      if (!r.ready) { setView(`<div class="wrap"><div class="tw-big">⏳</div><h1 class="h2" style="text-align:center">Waiting for everyone</h1><p class="mut" style="text-align:center">Calculating scores…</p></div>`); return; }
+      twStop(); setView(`<div class="wrap"><div class="tw-big">🏁</div><h1 class="h2" style="text-align:center">Calculating ranks…</h1></div>`); await new Promise(z => setTimeout(z, 1000)); twShow(r);
     } catch (e) { }
   };
   run(); TW.t = setInterval(run, 3000);
 }
 function twShow(r) {
-  const me = r.me;
-  setView(`<div class="wrap"><h1 class="h2">Results</h1>${me ? `<div class="card" style="text-align:center"><div class="mut sm">Your score</div><div class="tw-code" style="letter-spacing:0">${me.pct}</div><b>Rank #${me.rank} of ${r.board.length}</b></div>
-    <div class="card gap"><div class="b">Your questions</div>${(me.detail || []).map(d => `<div class="tw-lb"><b>Q${d.pos}</b><span>${d.rank ? 'Correct · rank ' + d.rank : (d.score < 0 ? 'Wrong' : 'No points')}</span><b>${d.score}</b></div>`).join('')}</div>` : ''}
-    <div class="card gap"><div class="b">Leaderboard</div>${r.board.map(b => `<div class="tw-lb"><b>${b.rank}</b><span>${esc(b.nick)}</span><b>${b.pct}</b></div>`).join('')}</div><a class="btn block gap" href="#/">Home</a></div>`);
+  const me = r.me, b = r.board, pod = [b[1], b[0], b[2]].filter(Boolean), medal = { 1: '🥇', 2: '🥈', 3: '🥉' }, h = { 1: 130, 2: 100, 3: 80 };
+  setView(`<div class="wrap"><h1 class="h2" style="text-align:center">Results 🏆</h1>
+  <div class="tw-pod">${pod.map(x => `<div style="height:${h[x.rank] || 70}px">${twAv(x.nick, 38)}<div class="xs b trunc">${esc(x.nick)}</div><div>${medal[x.rank]} ${x.pct}</div></div>`).join('')}</div>
+  ${me ? `<div class="card" style="text-align:center"><div class="mut sm">Your score</div><div class="tw-code" style="letter-spacing:0">${me.pct}</div><b>Rank #${me.rank} of ${b.length}</b></div>
+  <div class="card gap"><div class="b">Your questions</div>${(me.detail || []).map(d => `<div class="lbrow"><div class="rk">Q${d.pos}</div><div class="grow sm">${d.rank ? '✅ Correct · rank ' + d.rank : (d.score < 0 ? '❌ Wrong' : '➖ No points')}</div><b class="brass">${d.score}</b></div>`).join('')}</div>` : ''}
+  <div class="card gap"><div class="b">Leaderboard</div>${b.map(x => `<div class="lbrow ${me && x.rank === me.rank ? 'me' : ''}"><div class="rk">${x.rank}</div>${twAv(x.nick, 38)}<div class="grow" style="min-width:0"><div class="b trunc">${esc(x.nick)}${me && x.rank === me.rank ? ' <span class="badge gold">You</span>' : ''}</div><div class="bar" style="height:5px;margin-top:5px"><i style="width:${x.pct}%"></i></div><div class="xs mut">${x.correct} correct</div></div><div class="b brass" style="font-size:20px">${x.pct}</div></div>`).join('')}</div>
+  <a class="btn block gap" href="#/">Home</a></div>`);
+  twConfetti();
 }
 
 /* ============================================================
@@ -5370,15 +5422,26 @@ ACT['cg-recalc'] = async btn => {
 };
 INP.setcredit = el => { const s = E.sets.find(x => x.id === E.active); if (!s) return; const v = parseFloat(el.value); s.credit_unit = v > 0 ? v : 1; edDirty(); };
 
+const cgClass = (c, mx) => { const v = +c / (mx || 5) * 5; return v >= 4.5 ? 'First Class' : v >= 3.5 ? 'Second Class (Upper Division)' : v >= 2.4 ? 'Second Class (Lower Division)' : v >= 1.5 ? 'Third Class' : v >= 1 ? 'Pass' : 'Fail'; };
+const cgClassHtml = (c, mx) => `<div class="center"><span class="cg-class">${cgClass(c, mx)}</span></div>`;
+(() => { const st = document.createElement('style'); st.textContent = `.cg-pro{font-family:Georgia,'Times New Roman',Cambria,serif}.cg-pro[hidden]{display:none}
+.cg-h{text-align:center;letter-spacing:.18em;font-size:13px;font-weight:700;border-bottom:3px double var(--line);padding-bottom:10px}
+.cg-t{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.cg-t th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1.5px solid var(--tx);padding:7px 4px;text-align:center}
+.cg-t td{padding:9px 4px;text-align:center;border-bottom:1px solid var(--line)}.cg-t td.l,.cg-t th.l{text-align:left}.cg-t tfoot td{font-weight:700;border-top:1.5px solid var(--tx);border-bottom:0}
+.cg-class{display:inline-block;margin:10px 0;padding:6px 16px;border-radius:20px;border:1px solid var(--brass);color:var(--brass);font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:.04em}
+.cg-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center;border-top:3px double var(--line);padding-top:12px}.cg-sum b{display:block;font-size:20px}.cg-sum span{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}`; document.head.appendChild(st); })();
+ACT['cg-toggle'] = el => { const b = $('#cg-bd'); if (!b) return; b.hidden = !b.hidden; el.textContent = b.hidden ? 'View result breakdown' : 'Hide result breakdown'; if (!b.hidden) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 function cgpaSlip(o) {
-  const gr = o.grades || [], sc = (o.scale || DEFAULT_SCALE).slice().sort((a, b) => b.min - a.min);
+  const gr = o.grades || [], sc = (o.scale || DEFAULT_SCALE).slice().sort((a, b) => b.min - a.min), mx = Math.max(0, ...sc.map(x => +x.points || 0)) || 5;
   const tc = gr.reduce((a, x) => a + (+x.credit || 0), 0), qp = gr.reduce((a, x) => a + (+x.points || 0) * (+x.credit || 0), 0);
-  const rows = gr.map(x => `<tr><td title="${esc(x.name)}">${esc(x.name)}</td><td class="r">${num(x.score)}/${num(x.total)}</td><td class="r">${pct2(+x.percent)}%</td><td class="r"><b>${esc(x.grade)}</b></td><td class="r">${num(x.points)}</td><td class="r">${num(x.credit)}</td></tr>`).join('');
-  const legend = sc.map((x, i) => i === sc.length - 1 && i > 0 ? `${esc(x.grade)} below ${num(sc[i - 1].min)}% = ${num(x.points)}` : `${esc(x.grade)} ${num(x.min)}%+ = ${num(x.points)}`).join(' · ');
-  return `<div class="card gap"><div class="b">Result slip</div>
-    <div class="cg-wrap"><table class="cg"><thead><tr><th>Course</th><th class="r">Score</th><th class="r">%</th><th class="r">Grade</th><th class="r">GP</th><th class="r">CU</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">Totals: quality points and credit units</td><td class="r">${num(qp)}</td><td class="r">${num(tc)}</td></tr></tfoot></table></div>
-    <div class="row between gap0" style="border-top:1px solid var(--line);padding-top:12px;align-items:flex-end"><div><div class="xs mut">CGPA</div><div class="cg-big">${(+o.cgpa).toFixed(2)}</div></div><div style="text-align:right"><div class="xs mut">Overall percentage</div><div class="b">${pct2(+o.percentage)}%</div></div></div>
-    <div class="hint">GP = grade points, CU = credit unit. CGPA = quality points (GP x CU) divided by total credit units.<br>${legend}</div></div>`;
+  const rows = gr.map((x, i) => `<tr><td>${i + 1}</td><td class="l">${esc(x.name)}</td><td>${Math.round(+x.percent)}</td><td><b>${esc(x.grade)}</b></td><td>${num(x.points)}</td><td>${num(x.credit)}</td></tr>`).join('');
+  const key = sc.map((x, i) => `${esc(x.grade)} (${i === 0 ? num(x.min) + '-100' : num(x.min) + '-' + (num(sc[i - 1].min) - 1)}) = ${num(x.points)}`).join(' · ');
+  return `<button class="btn brass block gap" data-act="cg-toggle">View result breakdown</button>
+  <div id="cg-bd" class="card gap cg-pro" hidden><div class="cg-h">STATEMENT OF RESULT</div>
+  <div style="overflow-x:auto"><table class="cg-t"><thead><tr><th>S/N</th><th class="l">Course</th><th>Score /100</th><th>Grade</th><th>Grade point</th><th>Credit unit</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td colspan="4" class="l">Total</td><td>${num(qp)}</td><td>${num(tc)}</td></tr></tfoot></table></div>
+  <div class="cg-sum"><div><b>${num(tc)}</b><span>Credit units</span></div><div><b>${(+o.cgpa).toFixed(2)}</b><span>CGPA</span></div><div><b style="font-size:13px;line-height:1.5">${cgClass(o.cgpa, mx)}</b><span>Class</span></div></div>
+  <div class="hint" style="font-family:var(--sans)">Score is shown out of 100. CGPA = total quality points (grade point x credit unit) divided by total credit units.<br>${key}</div></div>`;
 }
 
 async function boot() {
