@@ -1321,7 +1321,7 @@ const ROUTES = [
   [/^\/me(?:\/(quizzes|attempts|settings))?$/, vMe],
   [/^\/create$/, vEditor], [/^\/edit\/([\w-]+)(?:\/(details|questions|publish))?$/, vEditor],
   [/^\/(?:quiz|q)\/([\w-]+)$/, vQuiz],
-  [/^\/leaderboard\/([\w-]+)$/, vLeaderboardFull], [/^\/global-leaderboard$/, vGlobalLeaderboard], [/^\/tw(?:\/([\w-]+))?$/, vTW], [/^\/exam(?:\/([\w-]+))?(?:\/(p|review|check)(?:\/(\d+))?)?$/, vEX], [/^\/attempts\/([\w-]+)$/, vAttemptsFull],
+  [/^\/leaderboard\/([\w-]+)$/, vLeaderboardFull], [/^\/global-leaderboard$/, vGlobalLeaderboard], [/^\/tw(?:\/([\w-]+))?$/, vTW], [/^\/exam(?:\/([\w-]+))?(?:\/(p|review|check|audit)(?:\/(\d+))?)?$/, vEX], [/^\/attempts\/([\w-]+)$/, vAttemptsFull],
   [/^\/practice\/([\w-]+)$/, vPracticeWeak],
   [/^\/viewers\/([\w-]+)$/, vViewers], [/^\/access\/([\w-]+)$/, vAccess], [/^\/team\/([\w-]+)$/, vTeamRank],
   [/^\/group\/([\w-]+)$/, vGroupLobby], [/^\/grouprank\/([\w-]+)$/, vGroupRank],
@@ -1811,7 +1811,7 @@ function edShell(tab) {
   E.tab = tab; const q = E.quiz;
   const tb = (t, l) => `<button class="tab ${tab === t ? 'on' : ''}" data-act="edtab" data-t="${t}">${l}</button>`;
   const live = q && q.status === 'published' && tab !== 'publish' ? `<div class="livebar">${ic('globe', 14)} This quiz is live — changes you save here apply to it immediately, for everyone.</div>` : '';
-  setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><div class="grow" style="min-width:0"><h1 class="h2 trunc">${q ? esc(q.title || 'Untitled quiz') : 'New quiz'}</h1>${q ? `<div class="row" style="gap:8px;margin-top:3px">${keyChip(q.share_code)}${q.status === 'published' ? '<span class="badge ok">Published</span>' : '<span class="badge warn">Draft</span>'}</div>` : '<div class="xs mut">Not saved yet</div>'}</div>${q ? `<button class="iconbtn" data-act="ed-delete" aria-label="Delete quiz" style="color:var(--bad)">${ic('trash', 18)}</button>` : ''}</div>
+  setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><div class="grow" style="min-width:0"><h1 class="h2 trunc">${q ? esc(q.title || 'Untitled quiz') : 'New quiz'}</h1>${q ? `<div class="row" style="gap:8px;margin-top:3px">${keyChip(q.share_code)}${q.status === 'published' ? '<span class="badge ok">Published</span>' : '<span class="badge warn">Draft</span>'}</div>` : '<div class="xs mut">Not saved yet</div>'}</div>${q ? `<button class="btn sm brass" data-act="ed-schedule" title="Schedule this quiz as a multi-paper examination">${ic('calendar-clock', 15)} Schedule exam</button><button class="iconbtn" data-act="ed-delete" aria-label="Delete quiz" style="color:var(--bad)">${ic('trash', 18)}</button>` : ''}</div>
     <div class="tabs gap">${tb('details', 'Details')}${tb('questions', 'Questions')}${tb('publish', 'Publish')}</div>${live}<div id="ed-body"></div></div>`);
   if (tab === 'details') edRenderDetails(); else if (tab === 'questions') edRenderQs(); else edRenderPublish();
 }
@@ -2083,6 +2083,24 @@ async function edSaveDetails(silent) {
   } catch (e) { busy(btn, false); toast(cleanErr(e), 'bad'); return false; }
 }
 ACT['ed-save-continue'] = async () => { if (await edSaveDetails(false)) nav(`/edit/${E.quiz.id}/questions`); };
+ACT['ed-schedule'] = async () => {
+  try {
+    if (!E.quiz) return toast('Save this quiz first, then schedule it as an exam.', 'bad');
+    if (E.tab === 'details' && !(await edSaveDetails(true))) return;
+    if (E.saving) {
+      for (let i = 0; i < 50 && E.saving; i++) await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    if (E.tab === 'questions' || E.dirty) {
+      await edSave(true);
+      if (E.saving) {
+        for (let i = 0; i < 50 && E.saving; i++) await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      if (E.dirty || E.saving) throw new Error('Your quiz changes could not be saved yet. Please try again.');
+    }
+    SE.preselect = E.quiz.id;
+    nav('/exam/new');
+  } catch (e) { toast(cleanErr(e), 'bad'); }
+};
 
 /* ---------- invites (private quizzes) ---------- */
 ACT['inv-open'] = async () => {
@@ -5389,7 +5407,7 @@ function twShow(r) {
 /* ============================================================
    Scheduled exams (see scheduled-exam.sql)
    ============================================================ */
-const SE = { code: '', off: 0, t: null };
+const SE = { code: '', off: 0, t: null, preselect: null };
 const SE_SCALE = [{ grade: 'A', min: 70, points: 5 }, { grade: 'B', min: 60, points: 4 }, { grade: 'C', min: 50, points: 3 }, { grade: 'D', min: 45, points: 2 }, { grade: 'E', min: 40, points: 1 }, { grade: 'F', min: 0, points: 0 }];
 const seStop = () => { clearInterval(SE.t); SE.t = null; };
 const seAlive = () => location.hash.indexOf('#/exam') === 0;
@@ -5406,6 +5424,7 @@ async function vEX([code, sub, n]) {
     if (sub === 'p') return sePaper(+n);
     if (sub === 'review') return seReview();
     if (sub === 'check') return seCheck();
+    if (sub === 'audit') return seAudit();
     return seExam();
   } catch (e) { setView(`<div class="wrap"><div class="hint bad">${esc(e.message)}</div><a class="btn block gap" href="#/exam">Back</a></div>`); }
 }
@@ -5423,11 +5442,12 @@ async function seNew() {
   if (!SE.qz.length) return setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">New scheduled exam</h1></div><div class="empty gap"><p>Create the whole exam once as a normal quiz first. Make each subject a section of that quiz. Then come back here to schedule the sections.</p></div><a class="btn brass block gap" href="#/">Go to Home</a></div>`);
   setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">New scheduled exam</h1></div>
   <div class="hint">Make the whole exam as one normal quiz, with each subject as a section. Pick it here and set when each section opens.</div>
-  <div class="card gap"><label class="lbl">Which quiz is the exam?</label><select class="inp" id="se-z">${SE.qz.map(q => `<option value="${q.id}">${esc(q.title)}</option>`).join('')}</select>
+  <div class="card gap"><label class="lbl">Which quiz is the exam?</label><select class="inp" id="se-z">${SE.qz.map(q => `<option value="${q.id}" ${q.id === SE.preselect ? 'selected' : ''}>${esc(q.title)}</option>`).join('')}</select>
   <input class="inp" id="se-t" placeholder="Exam name"><label class="lbl">Exam numbers start with (4 digits are added automatically)</label><input class="inp" id="se-pre" value="DE.${new Date().getFullYear()}.MBBS">
   <label class="lbl">Release results on</label><input class="inp" id="se-rel" type="datetime-local"><label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="se-mop"> Allow mop-up for missed papers</label></div>
   <div id="se-sets"></div><button class="btn brass block gap" data-act="se-save">Create exam</button><div class="err" id="se-e"></div></div>`);
   $('#se-z').onchange = seSets; $('#se-mop').onchange = seMopShow; seSets();
+  SE.preselect = null;
 }
 async function seSets() {
   const s = await db(sb.from('question_sets').select('id,name').eq('quiz_id', $('#se-z').value).order('position'));
@@ -5442,8 +5462,18 @@ ACT['se-save'] = async () => {
   try {
     const rel = $('#se-rel').value; if (!rel) throw new Error('Choose the results release date and time.');
     const papers = [...document.querySelectorAll('.se-p')].filter(el => $('.p-o', el).value).map(el => {
-      const g = c => $(c, el).value; if (!g('.p-c')) throw new Error('Choose when "' + g('.p-t') + '" closes.');
-      return { quiz_id: $('#se-z').value, set_id: el.dataset.set, title: g('.p-t').trim(), credit: +g('.p-cr') || 2, mins: +g('.p-m') || 60, opens: seIso(g('.p-o')), closes: seIso(g('.p-c')), mop_opens: seIso(g('.p-mo')), mop_closes: seIso(g('.p-mc')) };
+      const g = c => $(c, el).value, title = g('.p-t').trim() || 'Paper';
+      if (!g('.p-c')) throw new Error('Choose when "' + title + '" closes.');
+      const opens = new Date(g('.p-o')), closes = new Date(g('.p-c'));
+      if (!(closes > opens)) throw new Error('The closing time for "' + title + '" must be after its opening time.');
+      const mo = g('.p-mo'), mc = g('.p-mc');
+      if ($('#se-mop').checked) {
+        if (!mo || !mc) throw new Error('Set both mop-up dates for "' + title + '".');
+        if (!(new Date(mo) >= closes && new Date(mc) > new Date(mo))) throw new Error('The mop-up window for "' + title + '" must start after the main paper closes and end after it opens.');
+      }
+      const mins = +g('.p-m');
+      if (!(mins >= 1 && mins <= 600)) throw new Error('Minutes for "' + title + '" must be between 1 and 600.');
+      return { quiz_id: $('#se-z').value, set_id: el.dataset.set, title, credit: Math.max(1, +g('.p-cr') || 2), mins, opens: seIso(g('.p-o')), closes: seIso(g('.p-c')), mop_opens: $('#se-mop').checked ? seIso(mo) : null, mop_closes: $('#se-mop').checked ? seIso(mc) : null };
     });
     if (!papers.length) throw new Error('Set an opening time for at least one section.');
     const code = await rpc('se_create', { p_title: $('#se-t').value || 'Exam', p_prefix: $('#se-pre').value.trim() || 'EX', p_release: seIso(rel), p_mop: $('#se-mop').checked, p_papers: papers });
@@ -5475,15 +5505,15 @@ async function seExam() {
   const draw = async () => {
     if (!seAlive()) return seStop();
     const t = Date.now(), d = await rpc('se_info', { p_code: SE.code }); SE.off = new Date(d.now).getTime() - t; SE.d = d;
-    let res = null; if (d.released && d.reg) res = await rpc('se_results', { p_code: SE.code });
+    let res = null; if (d.released && d.reg && !d.host) res = await rpc('se_results', { p_code: SE.code });
     const badge = { done: '<span class="badge ok">Submitted</span>', closed: '<span class="badge bad">Missed</span>', upcoming: '<span class="badge">Upcoming</span>', open: '<span class="badge gold">Open now</span>', mop: '<span class="badge gold">Mop-up open</span>', mop_soon: '<span class="badge">Mop-up soon</span>' };
     const focus = document.activeElement && document.activeElement.id;
     setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><div class="grow"><h1 class="h2">${esc(d.title)}</h1><div class="xs mut">Code ${esc(SE.code)} · Results ${d.released ? 'released' : 'on ' + seFmt(d.release)}</div></div></div>
     ${d.reg ? `<div class="card gap center"><div class="xs mut">Candidate</div><div class="b" style="font-size:20px">${esc(d.name || '')}</div><div class="b" style="font-size:22px;letter-spacing:.05em">${esc(d.reg)}</div>${d.info ? `<div class="xs mut">${esc(d.info)}</div>` : ''}</div>` : (d.host ? '' : `<div class="card gap"><div class="hint">Enter your exam number to continue.</div><a class="btn brass block gap0" href="#/exam">Enter exam number</a></div>`)}
-    ${res && res.released ? `<div class="seal gap"><div><b>${(+res.cgpa).toFixed(2)}</b><span>CGPA</span></div></div>${cgClassHtml(res.cgpa, 5)}${cgpaSlip({ grades: res.grades, cgpa: res.cgpa, percentage: res.percentage, scale: SE_SCALE })}` : (d.released ? '' : `<div class="hint gap">Results stay hidden from everyone, including the host, until the release time.</div>`)}
+    ${res && res.released ? `<div class="seal gap"><div><b>${(+res.cgpa).toFixed(2)}</b><span>CGPA</span></div></div>${cgClassHtml(res.cgpa, 5)}<div class="xs mut center">Official result · Version ${res.result_version || 1}</div>${cgpaSlip({ grades: res.grades, cgpa: res.cgpa, percentage: res.percentage, scale: SE_SCALE })}` : (d.released ? '' : `<div class="hint gap">Results stay hidden from everyone, including the host, until the release time.</div>`)}
     <div class="b gap">${d.host ? 'Papers' : 'Available now'}</div>${!d.papers.length && !d.host ? `<div class="card gap0 sm" style="margin-top:8px">No paper is open right now.${d.next_open ? ` Next paper opens in <b class="se-cd" data-t="${new Date(d.next_open).getTime()}"></b>` : ''}</div>` : ''}${d.papers.map(p => `<div class="card gap0" style="margin-top:8px"><div class="row between"><b>${p.pos}. ${esc(p.title)}</b>${badge[p.status] || ''}</div><div class="xs mut">${p.nq} questions · ${p.mins} min · ${seFmt(p.opens)} to ${seFmt(p.closes)}${p.mop_opens ? '<br>Mop-up: ' + seFmt(p.mop_opens) + ' to ' + seFmt(p.mop_closes) : ''}</div>
     ${p.status === 'open' || p.status === 'mop' ? `<a class="btn brass block gap0" href="#/exam/${esc(SE.code)}/p/${p.pos}">Start / continue</a>` : p.status === 'upcoming' || p.status === 'mop_soon' ? `<div class="sm gap0">Opens in <b class="se-cd" data-t="${new Date(p.status === 'upcoming' ? p.opens : p.mop_opens).getTime()}"></b></div>` : ''}</div>`).join('')}
-    ${d.host ? '<div class="card gap"><div class="b">Questions</div><div class="hint">Add or change questions in your normal quiz, then tap this to bring them into the exam. It works for a paper until a candidate has started it.</div><button class="btn block gap0" data-act="se-sync">Update questions from my quiz</button></div><div class="card gap" id="se-cands"></div>' : ''}${d.host ? `<div class="row gap" style="gap:8px"><a class="btn grow" href="#/exam/${esc(SE.code)}/check">Question check</a><a class="btn grow" href="#/exam/${esc(SE.code)}/review">Review answers</a></div>` : ''}</div>`);
+    ${d.host ? '<div class="card gap"><div class="b">Questions</div><div class="hint">Add or change questions in your normal quiz, then tap this to bring them into the exam. It works for a paper until a candidate has started it.</div><button class="btn block gap0" data-act="se-sync">Update questions from my quiz</button></div><div class="card gap" id="se-cands"></div>' : ''}${d.host ? `<div class="row gap" style="gap:8px"><a class="btn grow" href="#/exam/${esc(SE.code)}/check">Question check</a><a class="btn grow" href="#/exam/${esc(SE.code)}/review">Review answers</a></div><a class="btn block gap0" href="#/exam/${esc(SE.code)}/audit">Correction history</a>` : ''}</div>`);
     if (focus) { const f = document.getElementById(focus); if (f) f.focus(); } if (d.host) seCands().catch(() => { });
   };
   await draw();
@@ -5497,15 +5527,36 @@ async function sePaper(pos) {
   const save = () => { try { localStorage.setItem(key, JSON.stringify(A)); } catch (e) { } };
   let done = false;
   const submit = async () => { if (done) return; done = true; seStop(); try { const ok = await rpc('se_submit', { p_code: SE.code, p_pos: pos, p_ans: A }); try { localStorage.removeItem(key); } catch (e) { } setView(`<div class="wrap narrow"><div class="empty gap">${ic('check', 38)}<h2 class="h2">${ok ? 'Paper submitted' : 'Time was up'}</h2><p class="gap0">Results are released on ${seFmt(SE.d ? SE.d.release : Date.now())}.</p></div><a class="btn brass block gap" href="#/exam/${esc(SE.code)}">Back to exam</a></div>`); } catch (e) { done = false; toast(e.message, 'bad'); } };
+
+  let qn = 0;
+  const questionHtml = qs.map(q => {
+    if (q.t === 'passage') return `<div class="card gap se-img"><div class="xs mut">Reading passage</div><div class="gap0">${q.q}</div></div>`;
+    qn++;
+    const selected = q.multi && Array.isArray(A[q.id]) ? A[q.id] : [];
+    const options = q.t === 'mcq' || q.t === 'tf'
+      ? `<div data-qgroup="${q.id}">${(q.o || []).map((o, k) => {
+          const on = q.multi ? selected.includes(k) : A[q.id] == k;
+          return `<button class="btn block gap0 se-o ${on ? 'brass' : ''}" data-act="${q.multi ? 'se-mpick' : 'se-pick'}" data-q="${q.id}" data-k="${k}">${o}</button>`;
+        }).join('')}</div>`
+      : `<textarea class="inp se-a" data-q="${q.id}" rows="${q.t === 'essay' ? 5 : 2}" placeholder="Your answer (do not write your name)">${esc(A[q.id] || '')}</textarea>`;
+    return `<div class="card gap se-img"><div class="xs mut">Question ${qn} · ${q.m} mark${q.m == 1 ? '' : 's'}${q.multi ? ' · Select all that apply' : ''}</div><div class="gap0">${q.q}</div>${options}</div>`;
+  }).join('');
+
   setView(`<div class="wrap"><div class="row between" style="position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5"><b>Paper ${pos}</b><b id="se-tm" class="brass"></b></div>
-  ${qs.map((q, i) => `<div class="card gap se-img"><div class="xs mut">Question ${i + 1} · ${q.m} mark${q.m == 1 ? '' : 's'}</div><div class="gap0">${q.q}</div>
-  ${q.t === 'mcq' || q.t === 'tf' ? q.o.map((o, k) => `<button class="btn block gap0 se-o ${A[q.id] == k ? 'brass' : ''}" data-act="se-pick" data-q="${q.id}" data-k="${k}">${o}</button>`).join('') : `<textarea class="inp se-a" data-q="${q.id}" rows="${q.t === 'essay' ? 5 : 2}" placeholder="Your answer (do not write your name)">${esc(A[q.id] || '')}</textarea>`}</div>`).join('')}
+  ${questionHtml}
   <button class="btn brass block gap" data-act="se-sub">Submit paper</button></div>`);
   ACT['se-pick'] = el => { A[el.dataset.q] = +el.dataset.k; save(); el.parentNode.querySelectorAll('.se-o').forEach(b => b.classList.toggle('brass', b === el)); };
+  ACT['se-mpick'] = el => {
+    const id = el.dataset.q, k = +el.dataset.k, arr = Array.isArray(A[id]) ? [...A[id]] : [];
+    const at = arr.indexOf(k); if (at >= 0) arr.splice(at, 1); else arr.push(k);
+    arr.sort((a,b) => a-b); A[id] = arr; save();
+    el.classList.toggle('brass', arr.includes(k));
+  };
   ACT['se-sub'] = async () => { if (await ask({ title: 'Submit this paper?', text: 'You cannot change your answers after submitting.', ok: 'Submit' })) submit(); };
   document.querySelectorAll('.se-a').forEach(t => t.oninput = () => { A[t.dataset.q] = t.value; save(); });
   SE.t = setInterval(() => { if (!seAlive()) return seStop(); const left = dl - (Date.now() + off), tm = $('#se-tm'); if (tm) tm.textContent = seCd(left); if (left <= 0) submit(); }, 500);
 }
+
 async function seCheck() {
   const rows = await rpc('se_check', { p_code: SE.code });
   setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">Question check</h1></div><p class="mut sm">Shows only how many people got each question wrong. No names, no scores. Tap the correct option to fix the answer key.</p>
@@ -5519,6 +5570,14 @@ async function seReview() {
   <div class="row gap" style="gap:6px"><button class="btn sm grow" data-act="se-mk" data-i="${i}" data-v="${x.marks}">Full</button><button class="btn sm grow" data-act="se-mk" data-i="${i}" data-v="${x.marks / 2}">Half</button><button class="btn sm grow" data-act="se-mk" data-i="${i}" data-v="0">Zero</button><input class="inp grow" id="se-v${i}" type="number" step="0.5" max="${x.marks}" placeholder="Mark" style="margin:0"><button class="btn brass sm" data-act="se-mk" data-i="${i}" data-c="1">Set</button></div></div>`).join('') : '<div class="empty gap">Nothing waiting for review.</div>'}</div>`);
 }
 ACT['se-mk'] = async el => { const i = +el.dataset.i, x = SE.q[i], v = el.dataset.c ? parseFloat($('#se-v' + i).value) : +el.dataset.v; if (isNaN(v)) return toast('Enter a mark', 'bad'); try { await rpc('se_mark', { p_qid: x.qid, p_norm: x.norm, p_mark: v }); $('#se-r' + i).remove(); } catch (e) { toast(e.message, 'bad'); } };
+
+async function seAudit() {
+  const rows = await rpc('se_audit', { p_code: SE.code });
+  const label = { answer_key_changed: 'Objective answer key corrected', subjective_mark_changed: 'Subjective answer mark changed' };
+  setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back',18)}</button><h1 class="h2 grow">Correction history</h1></div>
+  <p class="mut sm">A record of answer-key and subjective-mark changes. Published results are recalculated using the latest approved corrections.</p>
+  ${rows.length ? rows.map(x => `<div class="card gap0" style="margin-top:8px"><b>${esc(label[x.action] || x.action)}</b><div class="xs mut">Question ${esc(x.question_id || '—')} · ${seFmt(x.created_at)}</div><div class="xs mut gap0">Before: ${esc(JSON.stringify(x.before || {}))}</div><div class="xs mut">After: ${esc(JSON.stringify(x.after || {}))}</div></div>`).join('') : '<div class="empty gap">No corrections have been recorded yet.</div>'}</div>`);
+}
 
 /* ============================================================
    v2.3: CGPA
