@@ -2368,11 +2368,72 @@ async function edSave(manual) {
 
 /* ---------- bulk import ---------- */
 const BK = { items: [] };
+const AIQ = { draft: '', last: null };
+function aiOpenGenerator() {
+  if (!E.quiz || !E.quiz.id) return toast('Save the quiz first, then generate questions.', 'bad');
+  openSheet(`<h3 class="h2">Generate questions with Gemini</h3>
+    <p class="mut sm gap0">Describe the subject, topics, difficulty, question style, level, number of questions and any special rules. Gemini will return text for QuizBuilt's existing bulk parser.</p>
+    <label class="lbl" for="ai-prompt">Your instructions</label>
+    <textarea class="inp" id="ai-prompt" rows="7" maxlength="12000" placeholder="Generate 20 challenging Year 1 MBBS questions on membrane transport. Use application-based scenarios, close distractors, and detailed explanations. Cover all major mechanisms..."></textarea>
+    <div class="row gap"><div class="grow"><label class="lbl" for="ai-count">Number of questions (1–50)</label><input class="inp" id="ai-count" type="number" min="1" max="50" value="10"></div><div class="grow"><label class="lbl" for="ai-style">Question style</label><select class="inp" id="ai-style"><option value="adaptive">As described in prompt</option><option value="clinical">Clinical / case-based</option><option value="conceptual">Conceptual / analytical</option><option value="calculation">Calculation-heavy</option><option value="exam">Standard examination</option><option value="mixed">Mixed styles</option></select></div></div>
+    <div class="hint">Generated questions are not saved or published automatically. You will review them using your existing parser first.</div>
+    <div class="row gap"><button class="btn grow ghost" data-act="close">Cancel</button><button class="btn grow brass" data-act="ai-generate">${ic('sparkles',16)} Generate</button></div>`);
+}
+ACT['ai-open'] = aiOpenGenerator;
+ACT['ai-generate'] = async btn => {
+  const prompt = ($('#ai-prompt')||{}).value?.trim() || '';
+  const count = clamp(parseInt(($('#ai-count')||{}).value,10)||10,1,50);
+  const style = ($('#ai-style')||{}).value || 'adaptive';
+  if (prompt.length < 15) return toast('Describe what you want in at least 15 characters.', 'bad');
+  if (!E.quiz || !E.quiz.id) return toast('Save the quiz first.', 'bad');
+  busy(btn,true);
+  try {
+    const {data,error}=await sb.functions.invoke('quizbuilt-ai',{body:{action:'generate',quiz_id:E.quiz.id,prompt,question_count:count,style}});
+    if(error) throw error;
+    if(!data || !data.parser_text) throw new Error(data?.error || 'Gemini returned no questions.');
+    AIQ.draft=data.parser_text; AIQ.last=data;
+    const preview=esc(data.parser_text);
+    openSheet(`<h3 class="h2">AI questions generated</h3><div class="row between"><span class="badge ok">${data.question_count||count} requested</span><span class="xs mut">Review before adding</span></div>
+      <p class="mut sm">Check the generated text, then pass it through your existing bulk parser. Nothing is saved yet.</p>
+      <textarea class="inp" id="ai-generated-text" rows="14" spellcheck="false">${preview}</textarea>
+      <div class="row gap"><button class="btn grow ghost" data-act="ai-back">Back</button><button class="btn grow brass" data-act="ai-use-generated">Use in bulk parser</button></div>`);
+  } catch(e) { toast('AI generation failed: '+cleanErr(e), 'bad'); }
+  finally { busy(btn,false); }
+};
+ACT['ai-back'] = () => aiOpenGenerator();
+ACT['ai-use-generated'] = () => {
+  AIQ.draft=(($('#ai-generated-text')||{}).value||AIQ.draft).trim();
+  if(!AIQ.draft) return toast('There is no generated text to import.', 'bad');
+  ACT['bulk-open'](); const box=$('#bk-text'); if(box) box.value=AIQ.draft;
+  const fn=$('#bk-fn'); if(fn) fn.textContent='Gemini output loaded. Tap “Read questions” to validate it.';
+};
+async function aiStudentAction(el, action) {
+  if(!S.me) return toast('Sign in to use AI study tools.', 'bad');
+  const qid=el.dataset.q, aid=el.dataset.aid;
+  if(!qid||!aid) return toast('Question details are missing.', 'bad');
+  busy(el,true);
+  try {
+    const {data,error}=await sb.functions.invoke('quizbuilt-ai',{body:{action,attempt_id:aid,question_id:qid}});
+    if(error) throw error;
+    if(action==='similar') {
+      AIQ.draft=data.parser_text||'';
+      openSheet(`<h3 class="h2">Similar practice questions</h3><p class="mut sm">These are new practice questions based on the same concept. They are not added to your quiz.</p><textarea class="inp" id="ai-generated-text" rows="13" spellcheck="false">${esc(AIQ.draft)}</textarea><div class="row gap"><button class="btn grow ghost" data-act="close">Close</button><button class="btn grow" data-act="ai-copy-result">Copy text</button></div>`);
+    } else {
+      openSheet(`<h3 class="h2">AI explanation</h3><div class="qbody" style="white-space:pre-wrap">${esc(data.explanation||'No explanation was returned.')}</div><button class="btn block gap" data-act="close">Close</button>`);
+    }
+  } catch(e) { toast('AI study tool failed: '+cleanErr(e), 'bad'); }
+  finally { busy(el,false); }
+}
+ACT['ai-explain'] = el => aiStudentAction(el,'explain');
+ACT['ai-similar'] = el => aiStudentAction(el,'similar');
+ACT['ai-copy-result'] = () => { const v=(($('#ai-generated-text')||{}).value||''); if(v) { if(navigator.clipboard?.writeText) navigator.clipboard.writeText(v).then(()=>toast('Copied','ok')).catch(()=>toast('Select and copy the text manually.')); else toast('Select and copy the text manually.'); } };
+
 ACT['bulk-open'] = () => {
   BK.items = [];
   openSheet(`<h3 class="h2">Bulk import questions</h3>
     <p class="mut sm gap0">Paste many questions at once, or upload a file (.txt, .docx or .pdf). They are filled into editable question cards so you can fix anything.</p>
     <button class="btn sm gap0" data-act="guide-open">${ic('help', 14)} Full guide and PDF</button>
+    <button class="btn sm brass gap0" data-act="ai-open">${ic('sparkles', 14)} Generate with Gemini AI</button>
     <details open class="gap0"><summary class="link sm" style="cursor:pointer">Show the format</summary><div class="pre gap0">1. Which planet is closest to the sun?
 A. Venus
 B. Mercury
@@ -4183,7 +4244,8 @@ function reviewScreen(d) {
       if(d.mgr&&!d.preview)inner+=`<div class="row gap0"><input class="inp" type="number" step="0.5" min="0" max="${x.marks}" id="gr-${x.id}" value="${r.graded?r.marks_awarded:''}" placeholder="Marks" style="max-width:110px"><span class="mut sm">out of ${num(x.marks)}</span><button class="btn sm brass" data-act="grade" data-q="${x.id}">Save marks</button></div>`;
     }
     if(d.mgr&&!d.preview&&x.type!=='essay'){inner+=ovBox(x,r);}
-    out+=`<div class="rev ${st}"><div class="row between"><b class="sm">Question ${n}</b><span class="badge ${kind==='correct'?'ok':kind==='incorrect'?'bad':'warn'}">${kind==='skipped'?'Skipped':kind==='correct'?'Correct':'Incorrect'} · ${num(r.marks_awarded||0)} / ${num(x.marks)}${r.manual?' · adjusted':''}</span></div><div class="qbody" style="font-size:16px">${clean(x.body)}</div>${inner}${r.explanation?`<div class="card tight gap0" style="border-left:3px solid var(--info)"><div class="xs mut">${x.type==='essay'?'Marking guide':'Explanation'}</div><div class="qbody" style="font-size:15px;margin:2px 0 0">${clean(r.explanation)}</div></div>`:''}</div>`;
+    const aiTools=(!d.mgr&&!d.preview&&q.show_answers&&d.aid)?`<div class="row gap0" style="margin-top:10px"><button class="btn sm" data-act="ai-explain" data-q="${esc(x.id)}" data-aid="${esc(d.aid)}">${ic('sparkles',14)} Explain with AI</button><button class="btn sm" data-act="ai-similar" data-q="${esc(x.id)}" data-aid="${esc(d.aid)}">${ic('copy',14)} Similar questions</button></div>`:'';
+    out+=`<div class="rev ${st}"><div class="row between"><b class="sm">Question ${n}</b><span class="badge ${kind==='correct'?'ok':kind==='incorrect'?'bad':'warn'}">${kind==='skipped'?'Skipped':kind==='correct'?'Correct':'Incorrect'} · ${num(r.marks_awarded||0)} / ${num(x.marks)}${r.manual?' · adjusted':''}</span></div><div class="qbody" style="font-size:16px">${clean(x.body)}</div>${inner}${r.explanation?`<div class="card tight gap0" style="border-left:3px solid var(--info)"><div class="xs mut">${x.type==='essay'?'Marking guide':'Explanation'}</div><div class="qbody" style="font-size:15px;margin:2px 0 0">${clean(r.explanation)}</div></div>`:''}${aiTools}</div>`;
   });
   const filters=[['all','All',counts.all],['correct','Correct',counts.correct],['incorrect','Incorrect',counts.incorrect],['skipped','Skipped',counts.skipped]];
   setView(`<div class="wrap narrow"><div class="row"><button class="iconbtn" data-act="${d.preview?'rv-back-pv':'back'}" aria-label="Back">${ic('back',18)}</button><h1 class="h2 grow">Review answers</h1></div>
