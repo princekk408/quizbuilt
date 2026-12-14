@@ -3906,10 +3906,11 @@ function tkGuardsPlus(t, on) {
   const vv = window.visualViewport, base = { w: window.innerWidth, h: window.innerHeight };
   setTimeout(() => { base.w = window.innerWidth; base.h = window.innerHeight; }, 2600);
   if (vv) on(vv, 'resize', () => {
-    const typing = /^(input|textarea)$/i.test((document.activeElement || {}).tagName || '');
+    const typing = Date.now() - (t.kb || 0) < 6000 || /^(input|textarea)$/i.test((document.activeElement || {}).tagName || '');
     if (Math.abs(vv.width * vv.scale - base.w) > 40) tkViolation('the screen size changed (split screen or pop-up)');
     else if (!typing && vv.scale <= 1.01 && vv.height < base.h * 0.7) tkViolation('something covered part of the screen (assistant or pop-up)');
   });
+  ['focusin', 'focusout', 'input', 'keydown'].forEach(ev => on(document, ev, () => { t.kb = Date.now(); }, { capture: true, passive: true }));
   let ts = null;
   on(document, 'touchstart', e => {
     if (e.touches.length > 2) return tkViolation('a multi-finger gesture was used');
