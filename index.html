@@ -5653,14 +5653,13 @@ async function sePaper(pos) {
   <ul class="sm" style="padding-left:18px;margin:8px 0 0;line-height:1.6">
   <li>${p ? esc(p.mins) + ' minutes. ' : ''}The clock starts when you tap the button below.</li>
   <li><b class="bad">Anti-cheat is ON.</b> Leaving this screen, switching apps, the screen turning off, pulling down notifications, or anything that takes over the screen gives a ${AC.GRACE_SEC}-second warning. ${AC.MAX_STRIKES} warnings submit your paper.</li>
-  <li>Your <b>microphone</b> will be used to detect talking. Stay quiet and keep your phone on this screen.</li>
+  <li>Keep your phone on this screen until you submit.</li>
   <li>Do not reload this page. Your answers are saved on this phone as you go.</li></ul>
   <button class="btn brass block gap" data-act="se-go" data-p="${pos}">I understand. Start paper</button></div></div>`);
 }
 ACT['se-go'] = async el => {
   const pos = +el.dataset.p; busy(el, true);
   try {
-    try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); } catch (e) { throw new Error('This exam needs microphone permission. Allow it in your browser site settings, then try again.'); }
     try { const de = document.documentElement; (de.requestFullscreen || de.webkitRequestFullscreen || (() => { })).call(de); } catch (e) { }
     await seBegin(pos);
   } catch (e) { toast(cleanErr(e), 'bad'); busy(el, false); }
@@ -5682,7 +5681,8 @@ async function seBegin(pos) {
   let bk = null; try { bk = JSON.parse(localStorage.getItem('qb_bk_' + aid) || 'null'); } catch (e) { }
   Object.assign(answers, (bk && bk.answers) || {});
   const left = Math.ceil((dl - (Date.now() + off)) / 60000);
-  const quiz = { id: 'se', title: (SE.d && SE.d.title ? SE.d.title + ' · ' : '') + (pp ? pp.title : 'Paper ' + pos), duration_min: Math.max(1, left), duration_sec: 0, calculator: 'none', anticheat: true, anticheat_voice: true, anticheat_voice_mode: 'aggressive', shuffle_questions: false, shuffle_options: false, waec_mode: false, exam_mode: false, fifty_fifty: false, auto_advance: false, time_decay_enabled: false, essay_media: false, pass_mark: 0 };
+  let cfg = null; try { cfg = await rpc('se_settings', { p_code: SE.code }); } catch (e) { }
+  const quiz = { id: 'se', title: (SE.d && SE.d.title ? SE.d.title + ' · ' : '') + (pp ? pp.title : 'Paper ' + pos), duration_min: Math.max(1, left), duration_sec: 0, calculator: (cfg && cfg.calculator) || 'none', anticheat: true, anticheat_voice: false, anticheat_voice_mode: 'aggressive', shuffle_questions: false, shuffle_options: false, waec_mode: false, exam_mode: false, fifty_fifty: false, auto_advance: cfg ? !!cfg.auto_advance : true, time_decay_enabled: false, essay_media: false, pass_mark: 0 };
   T = { aid, exam: { code: SE.code, pos }, att: { id: aid }, quiz, offset: off, expiresMs: dl, sets: [{ id: 'p', name: quiz.title, position: 0 }], all, answers, flags: {}, qElapsed: {}, qAnswerElapsed: {}, idx: 0, hidden: {}, cheat: [], strikes: 0, layout: null, done: false, submitting: false, vio: null };
   try { if (sessionStorage.getItem('se_live_' + aid)) { T.strikes = 1; T.cheat.push({ t: new Date().toISOString(), r: 'page was reloaded or reopened', n: 1 }); } sessionStorage.setItem('se_live_' + aid, '1'); } catch (e) { }
   tkPrepare(T);
