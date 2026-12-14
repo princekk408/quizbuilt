@@ -3899,7 +3899,7 @@ function tkGuardsPlus(t, on) {
     if (t !== T || t.done) return;
     const now = Date.now(), gap = now - last; last = now;
     if (gap > 2500) tkViolation('the screen was off or the app was paused');
-    if (!document.hasFocus()) { if (++miss >= 2) { miss = 0; tkViolation('the screen lost focus (assistant, notification or another app)'); } } else miss = 0;
+    if (!document.hasFocus()) { if (++miss >= 3) { miss = 0; tkViolation('the screen lost focus (assistant, notification or another app)'); } } else miss = 0;
   }, 500);
   t.G.push(() => clearInterval(iv));
   try { if (navigator.wakeLock) { let wl = null; const get = () => navigator.wakeLock.request('screen').then(x => { wl = x; }).catch(() => { }); get(); on(document, 'visibilitychange', () => { if (!document.hidden) get(); }); t.G.push(() => { try { wl && wl.release(); } catch (e) { } }); } } catch (e) { }
@@ -3908,19 +3908,20 @@ function tkGuardsPlus(t, on) {
   if (vv) on(vv, 'resize', () => {
     const typing = /^(input|textarea)$/i.test((document.activeElement || {}).tagName || '');
     if (Math.abs(vv.width * vv.scale - base.w) > 40) tkViolation('the screen size changed (split screen or pop-up)');
-    else if (!typing && vv.scale <= 1.01 && vv.height < base.h * 0.8) tkViolation('something covered part of the screen (assistant or pop-up)');
+    else if (!typing && vv.scale <= 1.01 && vv.height < base.h * 0.7) tkViolation('something covered part of the screen (assistant or pop-up)');
   });
   let ts = null;
   on(document, 'touchstart', e => {
     if (e.touches.length > 2) return tkViolation('a multi-finger gesture was used');
     const p = e.touches[0]; if (!p || e.touches.length > 1) return;
+    ts = null; if (e.target && e.target.closest && e.target.closest('button,a,input,textarea,select,label,.tk-foot,.tk-bar,.tk-sets,.pal')) return;
     const W = window.innerWidth, H = window.innerHeight;
-    ts = { x: p.clientX, y: p.clientY, edge: p.clientY <= 24 ? 'top' : p.clientY >= H - 24 ? 'bottom' : p.clientX <= 16 ? 'left' : p.clientX >= W - 16 ? 'right' : '' };
+    ts = { x: p.clientX, y: p.clientY, edge: p.clientY <= 12 ? 'top' : p.clientY >= H - 12 ? 'bottom' : p.clientX <= 10 ? 'left' : p.clientX >= W - 10 ? 'right' : '' };
   }, { passive: true, capture: true });
   on(document, 'touchmove', e => {
     const p = e.touches[0]; if (!ts || !ts.edge || !p) return;
     const dx = p.clientX - ts.x, dy = p.clientY - ts.y, ed = ts.edge;
-    if ((ed === 'top' && dy > 30) || (ed === 'bottom' && dy < -30) || (ed === 'left' && dx > 40) || (ed === 'right' && dx < -40)) { ts = null; tkViolation(ed === 'top' ? 'you tried to open the notification panel' : 'you swiped from the screen edge'); }
+    if ((ed === 'top' && dy > 55) || (ed === 'bottom' && dy < -55) || (ed === 'left' && dx > 70) || (ed === 'right' && dx < -70)) { ts = null; tkViolation(ed === 'top' ? 'you tried to open the notification panel' : 'you swiped from the screen edge'); }
   }, { passive: true, capture: true });
   on(document, 'touchend', () => { ts = null; }, { passive: true, capture: true });
   on(window, 'beforeprint', () => tkViolation('you tried to print or capture the page'));
