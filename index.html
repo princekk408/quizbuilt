@@ -5389,7 +5389,7 @@ async function vTW([arg]) {
   if (arg === 'new') return twCreateForm();
   TW.code = arg.toUpperCase(); TW.reply = null;
   try { await twAuth(); const s = await rpc('tw_state', { p_code: TW.code }); TW.st = s;
-    if (!s.joined && !s.host) { const nick = S.me && S.me.username; if (nick && s.status === 'open') await rpc('tw_join', { p_code: TW.code, p_nick: nick }); else return twNick(); }
+    if (!s.joined && s.status !== 'done') return twNick();
     twLobby();
   } catch (e) { setView(`<div class="wrap"><div class="hint bad">${esc(e.message)}</div><a class="btn block gap" href="#/tw">Back</a></div>`); }
 }
@@ -5400,11 +5400,11 @@ function twHome() {
   <div class="card gap"><div class="b">Host a room</div><a class="btn block gap0" href="#/tw/new">Create a room</a></div></div>`);
 }
 ACT['tw-go'] = () => { const c = ($('#tw-jc').value || '').trim().toUpperCase(); if (c) nav('/tw/' + c); };
-function twNick() { setView(`<div class="wrap"><h1 class="h2">Join ${esc(TW.code)}</h1><input class="inp" id="tw-nick" placeholder="Nickname" maxlength="20"><button class="btn brass block gap" data-act="tw-join">Join</button><div class="err" id="tw-e"></div></div>`); }
-ACT['tw-join'] = async () => { try { await rpc('tw_join', { p_code: TW.code, p_nick: $('#tw-nick').value }); twLobby(); } catch (e) { $('#tw-e').textContent = e.message; } };
+function twNick() { let n = ''; try { n = localStorage.getItem('tw_nick') || ''; } catch (e) { } setView(`<div class="wrap"><h1 class="h2">Join ${esc(TW.code)}</h1><p class="mut sm">Choose the name everyone will see.</p><input class="inp" id="tw-nick" placeholder="Your nickname" maxlength="20" value="${esc(n || (S.me && S.me.username) || '')}"><button class="btn brass block gap" data-act="tw-join">Enter room</button><div class="err" id="tw-e"></div></div>`); }
+ACT['tw-join'] = async () => { try { const n = $('#tw-nick').value.trim(); if (!n) throw new Error('Enter a nickname.'); await rpc('tw_join', { p_code: TW.code, p_nick: n }); TW.nick = n; try { localStorage.setItem('tw_nick', n); } catch (e) { } TW.st = await rpc('tw_state', { p_code: TW.code }); twLobby(); } catch (e) { $('#tw-e').textContent = e.message; } };
 function twCreateForm() {
   setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">New Tug of War room</h1></div>
-  <div class="card gap"><input class="inp" id="tw-t" placeholder="Title">
+  <div class="card gap"><input class="inp" id="tw-t" placeholder="Title"><input class="inp" id="tw-hn" placeholder="Your nickname" maxlength="20"><label class="lbl">Game mode</label><select class="inp" id="tw-md"><option value="classic">Classic speed quiz</option><option value="lms">Last Man Standing (one miss and you are out)</option></select>
   <label class="lbl">Default seconds per question</label><input class="inp" id="tw-s" type="number" value="20">
   <label class="lbl">Get-ready gap (seconds)</label><input class="inp" id="tw-g" type="number" value="3">
   <label class="lbl">Wrong answer</label><select class="inp" id="tw-pt"><option value="none">No penalty</option><option value="percent">Percentage of the marks</option><option value="fixed">Fixed marks</option></select>
@@ -5419,26 +5419,29 @@ function twCreateForm() {
 function twParse(text) {
   const secs = +$('#tw-s').value || 20, all = parseQuestions(text, {}).filter(q => q.type !== 'passage');
   const ok = all.filter(q => (q.type === 'mcq' || q.type === 'tf') && q.correct.length === 1 && q.options.length >= 2);
-  return { skip: all.length - ok.length, qs: ok.map(q => ({ q: q.body, o: q.options.map(o => o.text), a: q.options.findIndex(o => o.id === q.correct[0]), m: q.marks || 1, s: q.time_limit_sec || secs })) };
+  const lvl = { easy: 0, moderate: 1, difficult: 2 }; if ($('#tw-md').value === 'lms') ok.sort((a, b) => (lvl[a.difficulty] ?? 1) - (lvl[b.difficulty] ?? 1) || (a.marks || 1) - (b.marks || 1));
+  return { skip: all.length - ok.length, qs: ok.map(q => ({ q: q.body, o: q.options.map(o => o.text), a: q.options.findIndex(o => o.id === q.correct[0]), m: q.marks || 1, s: q.time_limit_sec || ($('#tw-md').value === 'lms' ? Math.max(8, Math.round(secs * (1 - .4 * ok.indexOf(q) / Math.max(1, ok.length - 1)))) : secs) })) };
 }
 ACT['tw-save'] = async () => {
   try {
     const { qs } = twParse($('#tw-q').value); if (!qs.length) throw new Error('Add at least one question in the QuizBuilt format.');
     await twAuth();
     const code = await rpc('tw_create', { p_title: $('#tw-t').value || 'Tug of War', p_cfg: { secs: +$('#tw-s').value || 20, gap: +$('#tw-g').value || 3, ptype: $('#tw-pt').value, pval: +$('#tw-pv').value || 0, max: +$('#tw-mx').value || 100 }, p_qs: qs });
-    await rpc('tw_join', { p_code: code, p_nick: (S.me && S.me.username) || 'Host' });
+    await rpc('tw_join', { p_code: code, p_nick: $('#tw-hn').value.trim() || (S.me && S.me.username) || 'Host' });
+    if ($('#tw-md').value === 'lms') await rpc('tw_set_mode', { p_code: code, p_mode: 'lms' });
     nav('/tw/' + code);
   } catch (e) { $('#tw-e').textContent = e.message; }
 };
-function twLobby() { twStop(); TW.t = setInterval(twPoll, 2000); twPoll(); }
+function twLobby() { twStop(); twLive(); TW.t = setInterval(twPoll, 2000); twPoll(); }
 function twShell(s) {
   const link = location.origin + location.pathname + '#/tw/' + TW.code;
   setView(`<div class="wrap"><h1 class="h2">${esc(s.title)}</h1><div class="card"><div class="mut sm" style="text-align:center">Room code</div><div class="tw-code">${esc(TW.code)}</div>
   <div class="row gap" style="gap:8px"><a class="btn sm grow" href="https://wa.me/?text=${encodeURIComponent('Join my Tug of War on QuizBuilt: ' + link)}">WhatsApp</a><button class="btn sm grow" data-act="tw-copy">Copy link</button></div><p class="xs mut" id="tw-st" style="text-align:center"></p></div>
+  <div class="card gap" id="tw-live"></div>
   <div class="card gap"><div class="b" id="tw-cnt"></div><div class="row wrapf" id="tw-pl" style="gap:5px;margin-top:8px"></div></div>
   ${s.host ? `<div class="row gap" style="gap:8px"><button class="btn grow" id="tw-lockb" data-act="tw-lock">Lock room</button><button class="btn brass grow" data-act="tw-start">Start ▶</button></div>` : '<p class="mut sm" style="text-align:center">Waiting for the host to start…</p>'}
   <div class="card gap"><div class="b">Lobby chat 💬</div><div class="tw-chat" id="tw-chat"></div><div class="row wrapf" style="gap:6px"><button class="btn sm" data-act="tw-quick" data-t="Ready ✅">Ready ✅</button><button class="btn sm" data-act="tw-quick" data-t="Weak network 📶">Weak network 📶</button><button class="btn sm" data-act="tw-quick" data-t="Give me a minute ⏳">Give me a minute ⏳</button><button class="btn sm" data-act="tw-quick" data-t="Let's go! 🔥">Let's go! 🔥</button></div>
-  <div class="hint" id="tw-rep" style="display:none"></div><div class="row gap" style="gap:8px"><input class="inp grow" id="tw-in" maxlength="200" placeholder="Type a message"><button class="btn brass" data-act="tw-send">Send</button></div></div></div>`);
+  <div class="hint" id="tw-rep" style="display:none"></div><div class="row gap" style="gap:8px"><input class="inp grow" id="tw-in" maxlength="200" placeholder="Message" oninput="twTyping()"><button class="btn" data-act="tw-mic" aria-label="Record voice note">🎤</button><button class="btn brass" data-act="tw-send">Send</button></div><div class="row gap" id="tw-recbar" style="display:none;gap:8px"><button class="btn sm" data-act="tw-rcancel">🗑 Cancel</button><span class="grow sm" id="tw-rect">🔴 Recording</span><button class="btn sm brass" data-act="tw-rsend">Send voice ➤</button></div></div></div>`);
 }
 ACT['tw-copy'] = () => { try { navigator.clipboard.writeText(location.origin + location.pathname + '#/tw/' + TW.code); toast('Link copied'); } catch (e) { } };
 async function twPoll() {
@@ -5450,17 +5453,9 @@ async function twPoll() {
     if (!$('#tw-pl')) twShell(s);
     $('#tw-st').textContent = s.status === 'locked' ? '🔒 Locked' : '🟢 Open to join';
     $('#tw-cnt').textContent = s.players.length + ' joined';
-    $('#tw-pl').innerHTML = s.players.map(n => `<span class="row" style="gap:5px;background:var(--s2);border-radius:20px;padding:3px 10px 3px 3px">${twAv(n, 24)}<span class="sm">${esc(n)}</span></span>`).join('');
+    twPaintLive(); $('#tw-pl').innerHTML = s.players.map(n => `<span class="row" style="gap:5px;background:var(--s2);border-radius:20px;padding:3px 10px 3px 3px">${twAv(n, 24)}<span class="sm">${esc(n)}</span></span>`).join('');
     const lb = $('#tw-lockb'); if (lb) lb.disabled = s.status === 'locked';
     twMsgs();
-  } catch (e) { }
-}
-async function twMsgs() {
-  try {
-    const m = await rpc('tw_msgs', { p_code: TW.code }), c = $('#tw-chat'); if (!c) return;
-    const low = c.scrollHeight - c.scrollTop - c.clientHeight < 60;
-    c.innerHTML = m.length ? m.map(x => `<div class="tw-m ${x.me ? 'me' : ''}">${twAv(x.nick, 28)}<div class="bub"><div class="xs b">${esc(x.nick)}${x.host ? ' <span class="badge gold">host</span>' : ''}</div>${x.rnick ? `<div class="tw-rq">↩ ${esc(x.rnick)}: ${esc((x.rtext || '').slice(0, 60))}</div>` : ''}<div class="sm">${esc(x.text)}</div><button class="xs link" data-act="tw-rep" data-id="${x.id}" data-n="${esc(x.nick)}">Reply</button></div></div>`).join('') : '<div class="mut sm">No messages yet. Say hi 👋</div>';
-    if (low) c.scrollTop = c.scrollHeight;
   } catch (e) { }
 }
 ACT['tw-rep'] = el => { TW.reply = +el.dataset.id; const r = $('#tw-rep'); r.style.display = ''; r.textContent = '↩ Replying to ' + el.dataset.n + ' (tap Send)'; $('#tw-in').focus(); };
@@ -5472,17 +5467,17 @@ function twShuffle(a, seed) { let u; try { u = localStorage.getItem('tw_u'); if 
 async function twFlush(A) { const pend = Object.values(A).filter(x => !x.sent); if (!pend.length) return; try { await rpc('tw_submit', { p_code: TW.code, p_ans: pend.map(x => ({ q: x.q, c: x.c, ms: x.ms })) }); pend.forEach(x => x.sent = 1); twPut(A); } catch (e) { } }
 const TWCHEER = ['Lightning fast! ⚡', 'Locked in! 🔒', 'Bold move! 😎', 'Let\'s gooo! 🚀', 'Nice one! 🔥'];
 function twPlay() {
-  const s = TW.st, qs = s.qs, gap = s.gap || 3, start = new Date(s.start).getTime(); let cur = -1, shown = 0, who = []; const A = twLoad();
+  twLive(); const s = TW.st, qs = s.qs, gap = s.gap || 3, start = new Date(s.start).getTime(); let cur = -1, shown = 0, who = []; const A = twLoad();
   TW.tl = qs.map(q => q.t0); TW.endAt = new Date(s.end).getTime();
   const dur = i => (i + 1 < qs.length ? TW.tl[i + 1] - gap : (TW.endAt - start) / 1000 - gap) - TW.tl[i];
   const L = 'ABCDEFGH';
-  window.twPick = (k, qid) => { if (A[qid]) return; A[qid] = { q: qid, c: k, ms: Math.round(performance.now() - shown) }; twPut(A);
+  window.twPick = (k, qid) => { if (A[qid] || (TW.lms && TW.lms.out)) return; A[qid] = { q: qid, c: k, ms: Math.round(performance.now() - shown) }; twPut(A);
     document.querySelectorAll('.tw-opt').forEach(b => { const on = +b.dataset.k === k; b.classList.toggle('dim', !on); b.classList.toggle('pop', on); });
-    const l = $('#tw-lk'); if (l) l.textContent = TWCHEER[Math.floor(Math.random() * 5)] + ' Waiting for others…'; twFlush(A).then(prog); };
+    const l = $('#tw-lk'); if (l) l.textContent = TWCHEER[Math.floor(Math.random() * 5)] + ' Answered in ' + (A[qid].ms / 1000).toFixed(1) + 's'; twFlush(A).then(prog); };
   ACT['tw-pick'] = el => twPick(+el.dataset.k, el.dataset.q);
   const showWho = n => { const w = $('#tw-who'); if (w) w.innerHTML = who.map(x => twAv(x, 26)).join('') + `<span class="xs mut" style="margin-left:6px">${who.length}/${n} answered${n && who.length >= n ? ' · Everyone is in! ⚡' : ''}</span>`; };
   const prog = async () => { if (!twAlive() || cur < 0) return; try { const r = await rpc('tw_progress', { p_code: TW.code, p_qid: qs[cur].id }); who = r.who; if (r.t0 && r.t0.length === qs.length) TW.tl = r.t0.map(Number); TW.endAt = new Date(r.end).getTime(); showWho(r.n); } catch (e) { } };
-  TW.f = setInterval(() => twFlush(A), 4000); TW.p = setInterval(prog, 1200);
+  TW.f = setInterval(() => twFlush(A), 4000); twLmsPoll(); TW.p = setInterval(() => { prog(); twLmsPoll(); }, 1200);
   TW.t = setInterval(async () => {
     if (!twAlive()) return twStop();
     const now = Date.now() + TW.off, el = (now - start) / 1000;
@@ -5493,8 +5488,8 @@ function twPlay() {
     if (left <= 0) { if (cur !== -2 - i) { cur = -2 - i; setView(`<div class="wrap"><p class="mut" style="text-align:center">Next up: question ${q.pos}</p><div class="tw-big">⚡</div></div>`); } return; }
     if (cur !== i) { cur = i; who = []; shown = performance.now();
       setView(`<div class="wrap"><div class="tw-top"><div><div class="xs mut">Question</div><b>${q.pos}/${qs.length}</b></div><div class="tw-ringw" id="tw-rw"><svg viewBox="0 0 80 80"><circle class="tw-rbg" cx="40" cy="40" r="34"/><circle class="tw-rfg" id="tw-ring" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"/></svg><span id="tw-sec"></span></div><div style="text-align:right"><div class="xs mut">Marks</div><b>${q.m}</b></div></div>
-      <div class="tw-who" id="tw-who"></div><div class="tw-q">${q.q}</div>
-      ${twShuffle(q.o.map((o, k) => [o, k]), q.id).map(([o, k], n) => `<button class="tw-opt ${A[q.id] && A[q.id].c !== k ? 'dim' : ''}" style="background:${TWC[n % 4]}" data-act="tw-pick" data-k="${k}" data-q="${q.id}"><i>${L[n]}</i><span>${o}</span></button>`).join('')}<p id="tw-lk" class="xs mut" style="text-align:center">${A[q.id] ? 'Locked in 🔒 Waiting for others…' : 'First tap is final!'}</p></div>`); prog(); }
+      <div id="tw-lms"></div><div class="tw-who" id="tw-who"></div><div class="tw-q">${q.q}</div>
+      ${twShuffle(q.o.map((o, k) => [o, k]), q.id).map(([o, k], n) => `<button class="tw-opt ${A[q.id] && A[q.id].c !== k ? 'dim' : ''}" style="background:${TWC[n % 4]}" data-act="tw-pick" data-k="${k}" data-q="${q.id}"><i>${L[n]}</i><span>${o}</span></button>`).join('')}<p id="tw-lk" class="xs mut" style="text-align:center">${A[q.id] ? 'Locked in 🔒 Answered in ' + (A[q.id].ms / 1000).toFixed(1) + 's' : 'First tap is final!'}</p><div class="card gap" id="tw-live"></div></div>`); prog(); twLmsPaint(); twPaintLive(); }
     const r = $('#tw-ring'), sc = $('#tw-sec'); if (r) { r.style.strokeDashoffset = 213.6 * (1 - Math.max(0, left) / q.s); sc.textContent = Math.ceil(left); $('#tw-rw').classList.toggle('low', left <= 5); }
   }, 200);
 }
@@ -5518,8 +5513,108 @@ function twShow(r) {
   ${me ? `<div class="card" style="text-align:center"><div class="mut sm">Your score</div><div class="tw-code" style="letter-spacing:0">${me.pct}</div><b>Rank #${me.rank} of ${b.length}</b></div>
   <div class="card gap"><div class="b">Your questions</div>${(me.detail || []).map(d => `<div class="lbrow"><div class="rk">Q${d.pos}</div><div class="grow sm">${d.rank ? '✅ Correct · rank ' + d.rank : (d.score < 0 ? '❌ Wrong' : '➖ No points')}</div><b class="brass">${d.score}</b></div>`).join('')}</div>` : ''}
   <div class="card gap"><div class="b">Leaderboard</div>${b.map(x => `<div class="lbrow ${me && x.rank === me.rank ? 'me' : ''}"><div class="rk">${x.rank}</div>${twAv(x.nick, 38)}<div class="grow" style="min-width:0"><div class="b trunc">${esc(x.nick)}${me && x.rank === me.rank ? ' <span class="badge gold">You</span>' : ''}</div><div class="bar" style="height:5px;margin-top:5px"><i style="width:${x.pct}%"></i></div><div class="xs mut">${x.correct} correct</div></div><div class="b brass" style="font-size:20px">${x.pct}</div></div>`).join('')}</div>
-  <a class="btn block gap" href="#/">Home</a></div>`);
-  twConfetti();
+  <div id="tw-extra"></div><div class="card gap" id="tw-live"></div><a class="btn block gap" href="#/">Home</a></div>`);
+  twConfetti(); twExtras(r); twPaintLive();
+}
+
+/* ---- Tug of War v3 + Last Man Standing ---- */
+(() => { const st = document.createElement('style'); st.textContent = `
+.tw-chat{max-height:340px;padding:8px;border-radius:14px;background:var(--s1,transparent);border:1px solid var(--line)}
+.tw-m.me{flex-direction:row-reverse}.tw-m .bub{min-width:120px;border-radius:4px 14px 14px 14px}.tw-m.me .bub{border-radius:14px 4px 14px 14px;background:color-mix(in srgb,#25d366 24%,var(--s2))}
+.tw-time{font-size:10px;color:var(--mut);text-align:right}.tw-sys{align-self:center;font-size:11px;color:var(--mut);background:var(--s2);border-radius:10px;padding:3px 10px}
+.tw-vn{display:flex;align-items:center;gap:8px}.tw-vn button{border:0;border-radius:50%;width:34px;height:34px;background:#25d366;color:#fff}
+.tw-wave{display:flex;align-items:center;gap:2px;height:24px}.tw-wave i{width:3px;border-radius:2px;background:var(--mut);opacity:.4}.tw-wave i.on{background:#25d366;opacity:1}
+.tw-fly{position:fixed;bottom:70px;font-size:30px;z-index:99;pointer-events:none;animation:twfly 2s ease-out forwards}@keyframes twfly{to{transform:translateY(-55vh);opacity:0}}`; document.head.appendChild(st); })();
+const twWho = () => Object.values(TW.ch ? TW.ch.presenceState() : {}).map(v => v[0].nick);
+function twPaintLive() {
+  const el = $('#tw-live'); if (!el) return; const here = twWho(), total = TW.st ? TW.st.players.length : 0;
+  const ty = Object.entries(TW.typing).filter(([, v]) => v.until > Date.now());
+  el.innerHTML = `<div class="sm"><b>${total}</b> total participants · <b style="color:#25d366">${here.length}</b> in the room now</div>${here.length ? `<div class="xs mut">${here.map(esc).join(', ')}</div>` : ''}<div class="xs" style="color:#25d366;min-height:16px">${ty.map(([n, v]) => esc(n) + (v.rec ? ' is recording audio…' : ' is typing…')).join(' ')}</div><div>${['🔥', '😂', '👏', '😱'].map(e => `<button class="btn sm" data-act="tw-react" data-e="${e}">${e}</button>`).join(' ')}</div>`;
+}
+function twFly(e, n) { const d = document.createElement('div'); d.className = 'tw-fly'; d.style.left = 10 + Math.random() * 70 + 'vw'; d.textContent = e + ' '; const s = document.createElement('small'); s.style.fontSize = '12px'; s.textContent = n; d.appendChild(s); document.body.appendChild(d); setTimeout(() => d.remove(), 2100); }
+function twDrop() { if (!TW.ch) return; sb.removeChannel(TW.ch); TW.ch = null; clearInterval(TW.lt); twRecStop(false); if (TW.au) TW.au.pause(); TW.au = null; }
+window.addEventListener('hashchange', () => { if (location.hash.toUpperCase() !== '#/TW/' + TW.chCode) twDrop(); });
+async function twLive() {
+  if (TW.ch && TW.chCode === TW.code) return; twDrop();
+  TW.chCode = TW.code; TW.typing = {}; TW.sys = []; TW.lms = null; TW.sig = '';
+  const uid = (await sb.auth.getSession()).data.session.user.id, gone = {};
+  if (TW.ch) return;
+  const note = t => { TW.sys.push({ t, at: Date.now() + TW.off }); twPaintLive(); };
+  const ch = TW.ch = sb.channel('tw-' + TW.code, { config: { presence: { key: uid } } });
+  ch.on('presence', { event: 'sync' }, twPaintLive)
+    .on('presence', { event: 'join' }, ({ key, newPresences: p }) => { if (gone[key]) { clearTimeout(gone[key]); delete gone[key]; } else if (key !== uid && p[0]) note(p[0].nick + ' is in the room'); })
+    .on('presence', { event: 'leave' }, ({ key, leftPresences: p }) => { gone[key] = setTimeout(() => { delete gone[key]; if (TW.ch === ch && !ch.presenceState()[key] && p[0]) note(p[0].nick + ' left the room'); }, 4000); })
+    .on('broadcast', { event: 'typing' }, ({ payload: p }) => { TW.typing[p.nick] = { until: Date.now() + 3000, rec: p.rec }; twPaintLive(); })
+    .on('broadcast', { event: 'react' }, ({ payload: p }) => twFly(p.e, p.nick))
+    .subscribe(s => { if (s === 'SUBSCRIBED') ch.track({ nick: TW.st.me || (S.me && S.me.username) || TW.nick || 'Player' }); });
+  TW.lt = setInterval(twPaintLive, 1500);
+}
+const twSend = (event, payload) => { if (TW.ch) TW.ch.send({ type: 'broadcast', event, payload: { nick: TW.st.me || TW.nick || 'Player', ...payload } }); };
+ACT['tw-react'] = el => { twSend('react', { e: el.dataset.e }); twFly(el.dataset.e, 'You'); };
+function twTyping(rec) { if (rec || Date.now() - (TW.tat || 0) > 2000) { TW.tat = Date.now(); twSend('typing', { rec: !!rec }); } }
+const twMmss = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+async function twMsgs() {
+  try {
+    const m = await rpc('tw_msgs', { p_code: TW.code }), c = $('#tw-chat'); if (!c) return; TW.msgs = m; twDraw(c);
+  } catch (e) { }
+}
+function twDraw(c = $('#tw-chat')) {
+  if (!c) return; const a = TW.au;
+  const items = [...(TW.msgs || []).map(x => ({ x, at: new Date(x.at).getTime() })), ...(TW.sys || [])].sort((p, q) => p.at - q.at);
+  const html = items.map(({ x, t, at }) => {
+    if (!x) return `<div class="tw-sys">${esc(t)}</div>`;
+    let body = `<div class="sm">${esc(x.text)}</div>`;
+    if (x.audio) { const on = a && a.id === x.id, done = on ? a.currentTime / (x.secs || 1) : 0;
+      body = `<div class="tw-vn"><button data-act="tw-play" data-id="${x.id}" aria-label="Play voice note">${on && !a.paused ? '❚❚' : '▶'}</button><span class="tw-wave">${Array.from({ length: 24 }, (_, i) => `<i class="${i / 24 < done ? 'on' : ''}" style="height:${5 + (x.id * (i + 3) * 7) % 18}px"></i>`).join('')}</span><span class="xs">${twMmss(x.secs || 0)}</span>${on ? `<button class="xs" data-act="tw-rate">${a.playbackRate}×</button>` : ''}</div>`; }
+    return `<div class="tw-m ${x.me ? 'me' : ''}">${twAv(x.nick, 28)}<div class="bub"><div class="xs b" style="color:${twHue(x.nick)}">${esc(x.nick)}${x.host ? ' <span class="badge gold">host</span>' : ''}</div>${x.rnick ? `<div class="tw-rq">↩ ${esc(x.rnick)}: ${esc((x.rtext || '🎤 Voice note').slice(0, 60))}</div>` : ''}${body}<div class="tw-time"><button class="xs link" data-act="tw-rep" data-id="${x.id}" data-n="${esc(x.nick)}">Reply</button> ${new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div></div></div>`;
+  }).join('') || '<div class="mut sm">No messages yet. Say hi 👋</div>';
+  if (html === TW.sig && c.innerHTML) return; TW.sig = html;
+  const low = c.scrollHeight - c.scrollTop - c.clientHeight < 60; c.innerHTML = html; if (low) c.scrollTop = c.scrollHeight;
+}
+ACT['tw-play'] = el => {
+  const x = TW.msgs.find(m => m.id == el.dataset.id); if (!x) return;
+  if (!TW.au || TW.au.id !== x.id) { if (TW.au) TW.au.pause(); const a = TW.au = new Audio(sb.storage.from('tw-voice').getPublicUrl(x.audio).data.publicUrl); a.id = x.id; a.ontimeupdate = a.onpause = a.onended = () => twDraw(); }
+  TW.au.paused ? TW.au.play().catch(() => toast('Cannot play this voice note', 'bad')) : TW.au.pause(); twDraw();
+};
+ACT['tw-rate'] = () => { TW.au.playbackRate = TW.au.playbackRate >= 2 ? 1 : TW.au.playbackRate + .5; twDraw(); };
+function twRecStop(send) { const r = TW.rec; if (!r) return; r.send = send; TW.rec = null; clearInterval(r.tick); if (r.m.state !== 'inactive') r.m.stop(); const b = $('#tw-recbar'); if (b) b.style.display = 'none'; }
+ACT['tw-mic'] = async () => {
+  if (TW.rec) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), m = new MediaRecorder(stream), parts = [], code = TW.code, r = TW.rec = { m, at: Date.now() };
+    m.ondataavailable = e => parts.push(e.data);
+    m.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); if (!r.send) return;
+      const type = (m.mimeType || 'audio/webm').split(';')[0], path = `${code}/${Date.now()}-${Math.random().toString(36).slice(2)}.${type.includes('mp4') ? 'm4a' : 'webm'}`;
+      const secs = Math.max(1, Math.round((Date.now() - r.at) / 1000));
+      const { error } = await sb.storage.from('tw-voice').upload(path, new Blob(parts, { type }), { contentType: type });
+      if (error) return toast(error.message, 'bad');
+      try { await rpc('tw_say', { p_code: code, p_text: '', p_reply: TW.reply, p_audio: path, p_secs: secs }); TW.reply = null; const rp = $('#tw-rep'); if (rp) rp.style.display = 'none'; twMsgs(); } catch (e) { toast(e.message, 'bad'); }
+    };
+    m.start(); $('#tw-recbar').style.display = '';
+    r.tick = setInterval(() => { const s = (Date.now() - r.at) / 1000, t = $('#tw-rect'); if (t) t.textContent = '🔴 Recording ' + twMmss(Math.floor(s)); twTyping(true); if (s >= 120) twRecStop(true); }, 500);
+  } catch (e) { toast('Allow microphone access to send voice notes', 'bad'); }
+};
+ACT['tw-rsend'] = () => twRecStop(true);
+ACT['tw-rcancel'] = () => twRecStop(false);
+function twLmsPaint() {
+  const l = TW.lms, el = $('#tw-lms'); if (!el || !l || !l.board) return;
+  const alive = l.board.filter(p => !p.out).length;
+  el.innerHTML = `<div class="hint ${l.out ? 'bad' : ''}">${l.out ? '💀 You are out. Watch who survives.' : alive === 1 && l.board.length > 1 ? '👑 You are the last one standing!' : '🛡️ You are still standing'} · ${alive}/${l.board.length} left</div>`;
+  if (l.out) document.querySelectorAll('.tw-opt').forEach(b => { b.disabled = true; b.classList.add('dim'); });
+}
+async function twLmsPoll() { if (TW.lms && TW.lms.mode !== 'lms') return; try { TW.lms = await rpc('tw_lms', { p_code: TW.code }); twLmsPaint(); } catch (e) { } }
+async function twExtras(r) {
+  const code = TW.code;
+  try {
+    const [rv, l] = await Promise.all([rpc('tw_review', { p_code: code }), rpc('tw_lms', { p_code: code }).catch(() => null)]);
+    const w = $('#tw-extra'); if (!w || code !== TW.code) return;
+    const sec = ms => (ms / 1000).toFixed(1) + 's';
+    w.innerHTML = (l && l.board ? `<div class="card gap"><div class="b">👑 Last Man Standing</div>${l.board.map((p, i) => `<div class="lbrow ${p.me ? 'me' : ''}"><div class="rk">${i + 1}</div><div class="grow">${esc(p.nick)} ${p.out ? '💀' : '🛡️'}</div><b>${p.survived} survived</b></div>`).join('')}</div>` : '')
+      + `<div class="card gap"><div class="b">Corrections</div>${rv.map(d => `<div style="margin-top:14px"><div class="b sm">${d.pos}. ${d.q}</div>${d.o.map((o, k) => `<div class="sm" style="padding:6px 8px;border-radius:8px;margin-top:4px;background:${k === +d.key ? 'rgba(47,191,113,.22)' : d.mine !== null && k === +d.mine ? 'rgba(229,72,77,.22)' : 'var(--s2)'}">${k === +d.key ? '✅ ' : d.mine !== null && k === +d.mine ? '❌ ' : ''}${o}</div>`).join('')}<div class="xs mut">${d.mine === null ? 'You did not answer' : '⏱ Answered in ' + sec(d.ms)}</div></div>`).join('') || '<div class="mut sm">Corrections are not available yet.</div>'}</div>`;
+    const right = rv.filter(d => d.mine !== null && +d.mine === +d.key);
+    if (right.length) w.insertAdjacentHTML('afterbegin', `<div class="card gap">⚡ Your fastest correct answer: <b>Q${right.sort((a, b) => a.ms - b.ms)[0].pos} in ${sec(right[0].ms)}</b></div>`);
+  } catch (e) { }
 }
 
 /* ============================================================
