@@ -5478,7 +5478,7 @@ function twPlay() {
     const l = $('#tw-lk'); if (l) l.textContent = TWCHEER[Math.floor(Math.random() * 5)] + ' Answered in ' + (A[qid].ms / 1000).toFixed(1) + 's'; twFlush(A).then(prog); };
   ACT['tw-pick'] = el => twPick(+el.dataset.k, el.dataset.q);
   const showWho = n => { const w = $('#tw-who'); if (w) w.innerHTML = who.map(x => twAv(x, 26)).join('') + `<span class="xs mut" style="margin-left:6px">${who.length}/${n} answered${n && who.length >= n ? ' · Everyone is in! ⚡' : ''}</span>`; };
-  const prog = async () => { if (!twAlive() || cur < 0) return; try { const r = await rpc('tw_progress', { p_code: TW.code, p_qid: qs[cur].id }); who = r.who; if (r.t0 && r.t0.length === qs.length) TW.tl = r.t0.map(Number); TW.endAt = new Date(r.end).getTime(); showWho(r.n); } catch (e) { } };
+  const prog = async () => { if (!twAlive() || cur < 0) return; try { const r = await rpc('tw_progress', { p_code: TW.code, p_qid: qs[cur].id }); who = r.who; if (TW.lms && TW.lms.board) r.n = TW.lms.board.filter(p => !p.out).length; if (r.t0 && r.t0.length === qs.length) TW.tl = r.t0.map(Number); TW.endAt = new Date(r.end).getTime(); showWho(r.n); } catch (e) { } };
   TW.f = setInterval(() => twFlush(A), 4000); twLmsPoll(); TW.p = setInterval(() => { prog(); twLmsPoll(); }, 1200);
   TW.t = setInterval(async () => {
     if (!twAlive()) return twStop();
@@ -5501,6 +5501,7 @@ async function twFinish() {
     if (!twAlive()) return twStop();
     try {
       await twFlush(twLoad());
+      const l = await rpc('tw_lms', { p_code: TW.code }).catch(() => null); if (l && l.mode === 'lms' && l.board) { TW.lms = l; if (l.over) twChamp(); return; }
       const r = await rpc('tw_results', { p_code: TW.code });
       if (!r.ready) { setView(`<div class="wrap"><div class="tw-big">⏳</div><h1 class="h2" style="text-align:center">Waiting for everyone</h1><p class="mut" style="text-align:center">Calculating scores…</p></div>`); return; }
       twStop(); setView(`<div class="wrap"><div class="tw-big">🏁</div><h1 class="h2" style="text-align:center">Calculating ranks…</h1></div>`); await new Promise(z => setTimeout(z, 1000)); twShow(r);
@@ -5602,11 +5603,26 @@ ACT['tw-rsend'] = () => twRecStop(true);
 ACT['tw-rcancel'] = () => twRecStop(false);
 function twLmsPaint() {
   const l = TW.lms, el = $('#tw-lms'); if (!el || !l || !l.board) return;
-  const alive = l.board.filter(p => !p.out).length;
-  el.innerHTML = `<div class="hint ${l.out ? 'bad' : ''}">${l.out ? '💀 You are out. Watch who survives.' : alive === 1 && l.board.length > 1 ? '👑 You are the last one standing!' : '🛡️ You are still standing'} · ${alive}/${l.board.length} left</div>`;
-  if (l.out) document.querySelectorAll('.tw-opt').forEach(b => { b.disabled = true; b.classList.add('dim'); });
+  const live = l.board.filter(p => !p.out), title = l.out ? '💀 You are out. Cheer the survivors.' : live.length === 2 ? '🔥 FINAL TWO. No mistakes!' : '🛡️ You are still standing';
+  el.innerHTML = `<div class="card gap" style="text-align:center"><div class="b">${title}</div><div class="tw-code" style="letter-spacing:0">${live.length}</div><div class="xs mut">still standing out of ${l.board.length}</div><div class="row wrapf" style="justify-content:center;gap:4px;margin-top:6px">${live.map(p => twAv(p.nick, 28)).join('')}</div></div>`;
+  if (l.out) { document.querySelectorAll('.tw-opt').forEach(b => { b.disabled = true; b.classList.add('dim'); }); const t = $('#tw-lk'); if (t) t.textContent = 'Spectating 👀'; }
 }
-async function twLmsPoll() { if (TW.lms && TW.lms.mode !== 'lms') return; try { TW.lms = await rpc('tw_lms', { p_code: TW.code }); twLmsPaint(); } catch (e) { } }
+async function twLmsPoll() {
+  if (TW.lms && TW.lms.mode !== 'lms') return;
+  try {
+    const was = TW.lms && TW.lms.board, l = TW.lms = await rpc('tw_lms', { p_code: TW.code }); if (!l.board) return;
+    const fell = was ? l.board.filter(p => p.out && was.some(o => o.nick === p.nick && !o.out)).map(p => p.nick) : [];
+    if (l.over) { twStop(); return twChamp(); }
+    if (fell.length) twAnnounce('💀 ' + (fell.length > 3 ? fell.length + ' players are' : fell.join(', ') + (fell.length > 1 ? ' are' : ' is')) + ' out! ' + l.board.filter(p => !p.out).length + ' left');
+    twLmsPaint();
+  } catch (e) { }
+}
+function twAnnounce(t) { toast(t); if (!TW.mute && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace('💀 ', ''))); }
+function twChamp() {
+  twStop(); const w = TW.lms.board[0];
+  setView(`<div class="wrap"><div class="tw-big">👑</div><h1 class="h2" style="text-align:center">${esc(w.nick)}</h1><p class="mut" style="text-align:center">Last one standing, after surviving ${w.survived} question${w.survived === 1 ? '' : 's'}</p><div id="tw-extra"></div><div class="card gap" id="tw-live"></div><a class="btn block gap" href="#/">Home</a></div>`);
+  twConfetti(); twAnnounce(w.nick + ' is the champion!'); twExtras(); twPaintLive(); twClearVoice(TW.code);
+}
 async function twClearVoice(code) {
   try { const b = sb.storage.from('tw-voice'); const { data } = await b.list(code, { limit: 1000 }); if (data && data.length) await b.remove(data.map(f => code + '/' + f.name)); } catch (e) { }
 }
@@ -5644,7 +5660,7 @@ async function twExtras(r) {
     const w = $('#tw-extra'); if (!w || code !== TW.code) return;
     const sec = ms => (ms / 1000).toFixed(1) + 's';
     w.innerHTML = (l && l.board ? `<div class="card gap"><div class="b">👑 Last Man Standing</div>${l.board.map((p, i) => `<div class="lbrow ${p.me ? 'me' : ''}"><div class="rk">${i + 1}</div><div class="grow">${esc(p.nick)} ${p.out ? '💀' : '🛡️'}</div><b>${p.survived} survived</b></div>`).join('')}</div>` : '')
-      + `<div class="card gap"><div class="b">Corrections</div>${rv.map(d => `<div style="margin-top:14px"><div class="b sm">${d.pos}. ${d.q}</div>${d.o.map((o, k) => `<div class="sm" style="padding:6px 8px;border-radius:8px;margin-top:4px;background:${k === +d.key ? 'rgba(47,191,113,.22)' : d.mine !== null && k === +d.mine ? 'rgba(229,72,77,.22)' : 'var(--s2)'}">${k === +d.key ? '✅ ' : d.mine !== null && k === +d.mine ? '❌ ' : ''}${o}</div>`).join('')}<div class="xs mut">${d.mine === null ? 'You did not answer' : '⏱ Answered in ' + sec(d.ms)}</div></div>`).join('') || '<div class="mut sm">Corrections are not available yet.</div>'}</div>`;
+      + `<div class="card gap"><div class="b">Corrections</div>${(l && l.board ? rv.slice(0, l.closed) : rv).map(d => `<div style="margin-top:14px"><div class="b sm">${d.pos}. ${d.q}</div>${d.o.map((o, k) => `<div class="sm" style="padding:6px 8px;border-radius:8px;margin-top:4px;background:${k === +d.key ? 'rgba(47,191,113,.22)' : d.mine !== null && k === +d.mine ? 'rgba(229,72,77,.22)' : 'var(--s2)'}">${k === +d.key ? '✅ ' : d.mine !== null && k === +d.mine ? '❌ ' : ''}${o}</div>`).join('')}<div class="xs mut">${d.mine === null ? 'You did not answer' : '⏱ Answered in ' + sec(d.ms)}</div></div>`).join('') || '<div class="mut sm">Corrections are not available yet.</div>'}</div>`;
     const right = rv.filter(d => d.mine !== null && +d.mine === +d.key);
     if (right.length) w.insertAdjacentHTML('afterbegin', `<div class="card gap">⚡ Your fastest correct answer: <b>Q${right.sort((a, b) => a.ms - b.ms)[0].pos} in ${sec(right[0].ms)}</b></div>`);
   } catch (e) { }
