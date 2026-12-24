@@ -1589,7 +1589,7 @@ async function vHome(a, q, tok) {
   const li = loggedIn(), me = S.me;
   const hero = li ? `<div class="hero"><div class="mut sm">Hello,</div><h1 class="h1" style="margin-top:2px">@${esc(me.username)}</h1>
       <p class="mut gap0">What are we quizzing today?</p>
-      <div class="row gap wrapf"><a class="btn brass" href="#/qb2">${ic('graduation-cap', 18)} Student hub</a><a class="btn" href="#/create">${ic('plus', 18)} Create a quiz</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a><a class="btn" href="#/tw">${ic('swords', 18)} Tug of War</a><a class="btn" href="#/exam">${ic('check', 18)} Scheduled exams</a></div></div>`
+      <div class="row gap wrapf"><a class="btn brass" href="#/qb2">${ic('graduation-cap', 18)} Student hub</a><a class="btn" href="#/create">${ic('plus', 18)} Create a quiz</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a><a class="btn" href="#/tw">${ic('swords', 18)} Tug of War</a><a class="btn" href="#/tw/lms">${ic('trophy', 18)} Last Man Standing</a><a class="btn" href="#/exam">${ic('check', 18)} Scheduled exams</a></div></div>`
     : `<div class="hero"><h1 class="h1">Build a quiz. Share the link. See who tops the board.</h1>
       <p class="mut gap0">Mock exams for JAMB, Post-UTME, WAEC, school tests and fun challenges, with timers, anti-cheat, leaderboards and instant results.</p>
       <div class="row gap wrapf"><a class="btn brass" href="#/auth/signup">Create free account</a><a class="btn" href="#/auth/login">Sign in</a><a class="btn" href="#/explore">${ic('compass', 18)} Explore</a><a class="btn" href="#/global-leaderboard">${ic('trophy', 18)} Global leaderboard</a></div></div>`;
@@ -5387,6 +5387,7 @@ async function vTW([arg]) {
   twStop();
   if (!arg) return twHome();
   if (arg === 'new') return twCreateForm();
+  if (arg === 'lms') { twCreateForm(); $('#tw-md').value = 'lms'; return; }
   TW.code = arg.toUpperCase(); TW.reply = null;
   try { await twAuth(); const s = await rpc('tw_state', { p_code: TW.code }); TW.st = s;
     if (!s.joined && s.status !== 'done') return twNick();
@@ -5394,10 +5395,11 @@ async function vTW([arg]) {
   } catch (e) { setView(`<div class="wrap"><div class="hint bad">${esc(e.message)}</div><a class="btn block gap" href="#/tw">Back</a></div>`); }
 }
 function twHome() {
+  twSweep();
   setView(`<div class="wrap"><div class="row"><button class="iconbtn" data-act="back" aria-label="Back">${ic('back', 18)}</button><h1 class="h2 grow">Tug of War ⚡</h1></div>
   <p class="mut sm">Live speed quiz. The fastest correct answer scores the most.</p>
   <div class="card gap"><div class="b">Join a room</div><input class="inp" id="tw-jc" placeholder="Room code" autocapitalize="characters"><button class="btn brass block gap0" data-act="tw-go">Join</button></div>
-  <div class="card gap"><div class="b">Host a room</div><a class="btn block gap0" href="#/tw/new">Create a room</a></div></div>`);
+  <div class="card gap"><div class="b">Host a room</div><a class="btn block gap0" href="#/tw/new">Create a room</a><a class="btn block gap" href="#/tw/lms">👑 Create Last Man Standing</a></div></div>`);
 }
 ACT['tw-go'] = () => { const c = ($('#tw-jc').value || '').trim().toUpperCase(); if (c) nav('/tw/' + c); };
 function twNick() { let n = ''; try { n = localStorage.getItem('tw_nick') || ''; } catch (e) { } setView(`<div class="wrap"><h1 class="h2">Join ${esc(TW.code)}</h1><p class="mut sm">Choose the name everyone will see.</p><input class="inp" id="tw-nick" placeholder="Your nickname" maxlength="20" value="${esc(n || (S.me && S.me.username) || '')}"><button class="btn brass block gap" data-act="tw-join">Enter room</button><div class="err" id="tw-e"></div></div>`); }
@@ -5514,7 +5516,7 @@ function twShow(r) {
   <div class="card gap"><div class="b">Your questions</div>${(me.detail || []).map(d => `<div class="lbrow"><div class="rk">Q${d.pos}</div><div class="grow sm">${d.rank ? '✅ Correct · rank ' + d.rank : (d.score < 0 ? '❌ Wrong' : '➖ No points')}</div><b class="brass">${d.score}</b></div>`).join('')}</div>` : ''}
   <div class="card gap"><div class="b">Leaderboard</div>${b.map(x => `<div class="lbrow ${me && x.rank === me.rank ? 'me' : ''}"><div class="rk">${x.rank}</div>${twAv(x.nick, 38)}<div class="grow" style="min-width:0"><div class="b trunc">${esc(x.nick)}${me && x.rank === me.rank ? ' <span class="badge gold">You</span>' : ''}</div><div class="bar" style="height:5px;margin-top:5px"><i style="width:${x.pct}%"></i></div><div class="xs mut">${x.correct} correct</div></div><div class="b brass" style="font-size:20px">${x.pct}</div></div>`).join('')}</div>
   <div id="tw-extra"></div><div class="card gap" id="tw-live"></div><a class="btn block gap" href="#/">Home</a></div>`);
-  twConfetti(); twExtras(r); twPaintLive();
+  twConfetti(); twExtras(r); twPaintLive(); twClearVoice(TW.code);
 }
 
 /* ---- Tug of War v3 + Last Man Standing ---- */
@@ -5532,7 +5534,7 @@ function twPaintLive() {
   el.innerHTML = `<div class="sm"><b>${total}</b> total participants · <b style="color:#25d366">${here.length}</b> in the room now</div>${here.length ? `<div class="xs mut">${here.map(esc).join(', ')}</div>` : ''}<div class="xs" style="color:#25d366;min-height:16px">${ty.map(([n, v]) => esc(n) + (v.rec ? ' is recording audio…' : ' is typing…')).join(' ')}</div><div>${['🔥', '😂', '👏', '😱'].map(e => `<button class="btn sm" data-act="tw-react" data-e="${e}">${e}</button>`).join(' ')}</div>`;
 }
 function twFly(e, n) { const d = document.createElement('div'); d.className = 'tw-fly'; d.style.left = 10 + Math.random() * 70 + 'vw'; d.textContent = e + ' '; const s = document.createElement('small'); s.style.fontSize = '12px'; s.textContent = n; d.appendChild(s); document.body.appendChild(d); setTimeout(() => d.remove(), 2100); }
-function twDrop() { if (!TW.ch) return; sb.removeChannel(TW.ch); TW.ch = null; clearInterval(TW.lt); twRecStop(false); if (TW.au) TW.au.pause(); TW.au = null; }
+function twDrop() { document.querySelectorAll('.tw-shout').forEach(x => x.remove()); if (window.speechSynthesis) speechSynthesis.cancel(); if (!TW.ch) return; sb.removeChannel(TW.ch); TW.ch = null; clearInterval(TW.lt); twRecStop(false); if (TW.au) TW.au.pause(); TW.au = null; }
 window.addEventListener('hashchange', () => { if (location.hash.toUpperCase() !== '#/TW/' + TW.chCode) twDrop(); });
 async function twLive() {
   if (TW.ch && TW.chCode === TW.code) return; twDrop();
@@ -5545,9 +5547,10 @@ async function twLive() {
     .on('presence', { event: 'join' }, ({ key, newPresences: p }) => { if (gone[key]) { clearTimeout(gone[key]); delete gone[key]; } else if (key !== uid && p[0]) note(p[0].nick + ' is in the room'); })
     .on('presence', { event: 'leave' }, ({ key, leftPresences: p }) => { gone[key] = setTimeout(() => { delete gone[key]; if (TW.ch === ch && !ch.presenceState()[key] && p[0]) note(p[0].nick + ' left the room'); }, 4000); })
     .on('broadcast', { event: 'typing' }, ({ payload: p }) => { TW.typing[p.nick] = { until: Date.now() + 3000, rec: p.rec }; twPaintLive(); })
+    .on('broadcast', { event: 'say' }, ({ payload: p }) => twHear(p.text, p.nick))
     .on('broadcast', { event: 'react' }, ({ payload: p }) => twFly(p.e, p.nick))
     .subscribe(s => { if (s === 'SUBSCRIBED') ch.track({ nick: TW.st.me || (S.me && S.me.username) || TW.nick || 'Player' }); });
-  TW.lt = setInterval(twPaintLive, 1500);
+  TW.lt = setInterval(twPaintLive, 1500); twShoutUI();
 }
 const twSend = (event, payload) => { if (TW.ch) TW.ch.send({ type: 'broadcast', event, payload: { nick: TW.st.me || TW.nick || 'Player', ...payload } }); };
 ACT['tw-react'] = el => { twSend('react', { e: el.dataset.e }); twFly(el.dataset.e, 'You'); };
@@ -5604,6 +5607,36 @@ function twLmsPaint() {
   if (l.out) document.querySelectorAll('.tw-opt').forEach(b => { b.disabled = true; b.classList.add('dim'); });
 }
 async function twLmsPoll() { if (TW.lms && TW.lms.mode !== 'lms') return; try { TW.lms = await rpc('tw_lms', { p_code: TW.code }); twLmsPaint(); } catch (e) { } }
+async function twClearVoice(code) {
+  try { const b = sb.storage.from('tw-voice'); const { data } = await b.list(code, { limit: 1000 }); if (data && data.length) await b.remove(data.map(f => code + '/' + f.name)); } catch (e) { }
+}
+async function twSweep() {
+  try { await twAuth(); const old = await rpc('tw_old_voice', {}); if (old && old.length) await sb.storage.from('tw-voice').remove(old); } catch (e) { }
+}
+const TWSAY = ['Too easy!', 'Who is sleeping?', 'I am coming for you!', 'Chai! That one pain me', 'Na me be the champion!', 'Oya, hurry up!', 'God abeg!', 'Well done everybody'];
+function twShoutUI() {
+  if ($('.tw-shout')) return;
+  const b = document.createElement('button'), p = document.createElement('div');
+  b.className = 'tw-shout btn brass'; b.textContent = '📣'; b.setAttribute('aria-label', 'Shout out'); b.style.cssText = 'position:fixed;right:12px;bottom:100px;z-index:98;border-radius:50%;width:52px;height:52px';
+  p.className = 'tw-shout card'; p.style.cssText = 'display:none;position:fixed;left:12px;right:12px;bottom:160px;z-index:98;max-height:50vh;overflow:auto';
+  p.innerHTML = `<div class="row wrapf" style="gap:6px">${TWSAY.map(t => `<button class="btn sm" data-act="tw-say" data-t="${t}">${t}</button>`).join('')}</div><div class="row gap" style="gap:8px"><input class="inp grow" id="tw-sayin" maxlength="80" placeholder="Type something to say"><button class="btn brass" data-act="tw-say">Say it</button></div><button class="btn sm gap" data-act="tw-mute">${TW.mute ? '🔇 Sound is off' : '🔊 Sound is on'}</button>`;
+  b.onclick = () => { p.style.display = p.style.display === 'none' ? '' : 'none'; };
+  document.body.append(b, p);
+}
+function twHear(text, nick) {
+  text = String(text || '').slice(0, 80); const last = TW.heard || (TW.heard = {});
+  if (!text || Date.now() - (last[nick] || 0) < 3000) return; last[nick] = Date.now();
+  toast('📣 ' + nick + ': ' + text);
+  if (!TW.mute && window.speechSynthesis && speechSynthesis.getVoices) speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+ACT['tw-say'] = el => {
+  const i = $('#tw-sayin'), text = (el.dataset.t || i.value).trim(); if (!text) return;
+  if (Date.now() - (TW.said || 0) < 4000) return toast('Wait a few seconds before the next one');
+  TW.said = Date.now(); if (!el.dataset.t) i.value = ''; $('div.tw-shout').style.display = 'none';
+  twSend('say', { text }); twHear(text, 'You');
+};
+ACT['tw-mute'] = el => { TW.mute = !TW.mute; el.textContent = TW.mute ? '🔇 Sound is off' : '🔊 Sound is on'; if (TW.mute && window.speechSynthesis) speechSynthesis.cancel(); };
+document.addEventListener('click', () => { if (twAlive() && !TW.unlocked && window.speechSynthesis) { TW.unlocked = 1; speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } }, true);
 async function twExtras(r) {
   const code = TW.code;
   try {
