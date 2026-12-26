@@ -1250,9 +1250,19 @@ const skel = (n = 3) => Array.from({ length: n }, () => '<div class="skel"></div
 const parseHash = () => { const h = location.hash.replace(/^#/, '') || '/'; const [path, qs] = h.split('?'); return { path: path || '/', query: Object.fromEntries(new URLSearchParams(qs || '')) }; };
 
 /* ---------- community banner (WhatsApp group + channel), always shown ---------- */
-const WA_GROUP = 'https://chat.whatsapp.com/FTuxUsr1VBB6rHEef4VuZK';
-const WA_CHANNEL = 'https://whatsapp.com/channel/0029VbDKSnjD38COOGynlN1I';
+let WA_GROUP = 'https://chat.whatsapp.com/FTuxUsr1VBB6rHEef4VuZK';
+let WA_CHANNEL = 'https://whatsapp.com/channel/0029VbDKSnjD38COOGynlN1I';
+let waLoaded = false;
+async function loadWaLinks() {
+  try {
+    const { data } = await sb.from('app_links').select('wa_group,wa_channel').eq('id', true).maybeSingle();
+    if (!data) return;
+    WA_GROUP = data.wa_group || WA_GROUP; WA_CHANNEL = data.wa_channel || WA_CHANNEL;
+    renderWaBanner(); const f = $('#wa-follow'); if (f) f.href = WA_CHANNEL;
+  } catch (e) { }
+}
 function renderWaBanner() {
+  if (!waLoaded) { waLoaded = true; setTimeout(loadWaLinks, 0); }
   const box = $('#wa-banner'); if (!box) return;
   box.innerHTML = `<div class="wa-banner"><div class="wa-txt"><b>Join the QuizBuilt community on WhatsApp</b><span>Get updates, new quizzes and help from other students.</span></div>
     <div class="wa-btns"><a class="btn sm wa" href="${WA_GROUP}" target="_blank" rel="noopener">${ic('users', 16)} Join the group</a><a class="btn sm wa-o" href="${WA_CHANNEL}" target="_blank" rel="noopener">${ic('msg', 16)} Follow the channel</a></div></div>`;
@@ -4486,7 +4496,7 @@ async function vAdmin([tab], query, tok) {
   tab = tab || 'overview';
   const tb = (t, l) => `<a class="tab ${tab === t ? 'on' : ''}" href="#/admin${t === 'overview' ? '' : '/' + t}">${l}</a>`;
   setView(`<div class="wrap"><div class="row"><div class="avatar" style="width:40px;height:40px">${ic('shield', 20)}</div><div><h1 class="h1" style="font-size:24px">Admin panel</h1><div class="xs mut">You see everything on QuizBuilt</div></div></div>
-    <div class="tabs gap">${tb('overview', 'Overview')}${tb('users', 'Users')}${tb('quizzes', 'Quizzes')}${tb('attempts', 'Attempts')}${tb('payments', 'Payments')}</div><div id="ad-body">${skel(3)}</div></div>`);
+    <div class="tabs gap">${tb('overview', 'Overview')}${tb('users', 'Users')}${tb('quizzes', 'Quizzes')}${tb('attempts', 'Attempts')}${tb('payments', 'Payments')}${tb('links', 'Links')}</div><div id="ad-body">${skel(3)}</div></div>`);
   const body = $('#ad-body');
   if (tab === 'overview') {
     const cnt = async (t, f) => { let qy = sb.from(t).select('*', { count: 'exact', head: true }); if (f) qy = f(qy); const { count } = await qy; return count || 0; };
@@ -4504,6 +4514,12 @@ async function vAdmin([tab], query, tok) {
   } else if (tab === 'quizzes') {
     AD.quizzes = await db(sb.from('quizzes').select(QCOLS).order('created_at', { ascending: false }).limit(300)); if (stale(tok)) return;
     body.innerHTML = `<input class="inp" placeholder="Search title or creator" data-inp="adqsearch"><div id="ad-list" class="gap0">${adQuizzes(AD.quizzes)}</div>`;
+  } else if (tab === 'links') {
+    await loadWaLinks(); if (stale(tok)) return;
+    body.innerHTML = `<div class="card gap"><div class="b">WhatsApp links</div><div class="hint">Paste the new link here whenever you reset it. Everyone gets it the next time they open the app.</div>
+      <label class="lbl" for="al-g">Group invite link</label><input class="inp" id="al-g" value="${esc(WA_GROUP)}">
+      <label class="lbl" for="al-c">Channel link</label><input class="inp" id="al-c" value="${esc(WA_CHANNEL)}">
+      <div class="err" id="al-err"></div><button class="btn brass gap0" data-act="adm-links-save">Save links</button></div>`;
   } else if (tab === 'payments') {
     const cfg = await db(sb.from('app_settings').select('*').eq('id', true).maybeSingle()); if (stale(tok)) return;
     body.innerHTML = `<div class="card gap">
@@ -4521,6 +4537,15 @@ async function vAdmin([tab], query, tok) {
     body.innerHTML = rows.length ? rows.map(r => { const rs = Array.isArray(r.attempt_results) ? r.attempt_results[0] : r.attempt_results; return `<a class="slip" href="#/result/${r.id}"><span class="badge ${r.status === 'completed' ? 'ok' : r.status === 'auto_submitted' ? 'bad' : 'warn'}">${r.status.replace('_', '-')}</span><h3>@${esc(r.display_name)}</h3><div class="mut sm">${esc((r.quizzes || {}).title || 'Quiz')}</div><div class="meta"><span>${ic('calendar', 14)} ${fmtDT(r.started_at)}</span>${rs ? `<span>${num(rs.score)}/${num(rs.total)} (${pctSmart(rs.percentage)}%)</span>` : ''}</div></a>`; }).join('') : emptyBox('clock', 'No attempts yet');
   }
 }
+ACT['adm-links-save'] = async btn => {
+  const g = $('#al-g').value.trim(), c = $('#al-c').value.trim(), err = $('#al-err'); err.textContent = '';
+  if (!/^https:\/\/chat\.whatsapp\.com\/\S+$/.test(g)) { err.textContent = 'The group link must start with https://chat.whatsapp.com/'; return; }
+  if (!/^https:\/\/(www\.)?whatsapp\.com\/channel\/\S+$/.test(c)) { err.textContent = 'The channel link must start with https://whatsapp.com/channel/'; return; }
+  busy(btn, true);
+  try { await db(sb.from('app_links').upsert({ id: true, wa_group: g, wa_channel: c })); await loadWaLinks(); toast('Links saved', 'ok'); }
+  catch (e) { err.textContent = cleanErr(e); }
+  finally { busy(btn, false); }
+};
 ACT['adm-paystack-save'] = async btn => {
   $('#ap-err').textContent = '';
   const pub = $('#ap-pub').value.trim(), sec = $('#ap-sec').value.trim(), split = parseFloat($('#ap-split').value);
