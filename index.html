@@ -1338,7 +1338,7 @@ const ROUTES = [
   [/^\/take\/([\w-]+)$/, vTake], [/^\/preview\/([\w-]+)$/, vPreview],
   [/^\/result\/([\w-]+)$/, vResult], [/^\/review\/([\w-]+)$/, vReview],
   [/^\/results\/([\w-]+)$/, vOwnerResults],
-  [/^\/admin(?:\/(users|quizzes|attempts|payments))?$/, vAdmin],
+  [/^\/admin(?:\/(users|quizzes|attempts|payments|links))?$/, vAdmin],
   [/^\/check(?:\/(\d{6,12}))?$/, vCheck]
 ];
 async function render() {
